@@ -82,12 +82,78 @@
   animation: fadeSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes iconFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes wavePulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(12deg);
+  }
+}
+
+@keyframes checkPop {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.anim-float {
+  animation: iconFloat 3s ease-in-out infinite;
+}
+
+.anim-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wavePulse 2.2s ease-in-out infinite;
+}
+
+.anim-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkleTwinkle 2.4s ease-in-out infinite;
+}
+
+.anim-check {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: checkPop 2.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .animate-view-enter {
+  .animate-view-enter,
+  .anim-float,
+  .anim-wave,
+  .anim-sparkle,
+  .anim-check {
     animation: none;
   }
 }
