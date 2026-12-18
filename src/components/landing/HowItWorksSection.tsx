@@ -1,36 +1,36 @@
 import React from 'react';
-import { ArrowRight, CalendarCheck2, Cpu, Megaphone, Sparkles } from 'lucide-react';
+import { CalendarCheck2, Cpu, Megaphone, Sparkles } from 'lucide-react';
 
 interface HowItWorksSectionProps {
   embedded?: boolean;
 }
 
-const PIPELINE = [
+const STEPS = [
   {
     num: '1',
-    title: 'Anuncio Meta / TikTok',
-    tag: 'El turista toca WhatsApp con tu mismo número',
+    title: 'Tocan tu anuncio',
+    tag: 'Mismo WhatsApp',
     icon: Megaphone,
     color: 'bg-[#EEF2FF] text-[#4648E5]',
   },
   {
     num: '2',
-    title: 'Cupos y precios exactos',
-    tag: 'Lee disponibilidad real y PVP sin errores',
+    title: 'Ven cupo y precio',
+    tag: 'Stock real 24/7',
     icon: Cpu,
     color: 'bg-[#ECFDF5] text-[#008F63]',
   },
   {
     num: '3',
-    title: 'Respuestas de viaje',
-    tag: 'Resuelve dudas de clima, altura y recojo',
+    title: 'Resuelve dudas',
+    tag: 'Clima, recojo, pagos',
     icon: Sparkles,
     color: 'bg-[#FEF3C7] text-[#B45309]',
   },
   {
     num: '4',
-    title: 'Reserva confirmada',
-    tag: 'Emite código y descuenta cupos al instante',
+    title: 'Reserva cerrada',
+    tag: 'Cupo descontado',
     icon: CalendarCheck2,
     color: 'bg-[#4648E5] text-white',
   },
@@ -38,47 +38,31 @@ const PIPELINE = [
 
 export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ embedded = false }) => {
   const content = (
-    <div className="max-w-[1160px] mx-auto space-y-6">
-      <div>
-        <h2 className="font-display font-extrabold text-[26px] sm:text-[32px] leading-[1.15] tracking-[-0.025em] text-[#14172B] text-balance">
-          Cómo funciona en 4 pasos
-        </h2>
-        <p className="text-[15px] text-[#5B6073] mt-1">
-          Conecta tu WhatsApp y automatiza respuestas y reservas manteniendo tus costos netos privados.
-        </p>
-      </div>
+    <div className="max-w-[1160px] mx-auto space-y-5">
+      <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] tracking-[-0.02em] text-[#14172B]">
+        Así funciona
+      </h2>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-        {PIPELINE.map((step, idx) => {
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {STEPS.map((step) => {
           const Icon = step.icon;
           return (
             <div
               key={step.num}
-              className="relative bg-white border border-[#EAE8E3] rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_4px_16px_rgba(20,23,43,0.03)] flex flex-col justify-between gap-3"
+              className="bg-white border border-[#EAE8E3] rounded-2xl p-4 sm:p-5 flex items-start gap-3.5"
             >
-              <div className="flex items-center justify-between">
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${step.color}`}>
-                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-                <span className="text-[11.5px] font-bold text-[#8A8E9E] tabular-nums">
-                  Paso {step.num}
-                </span>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${step.color}`}>
+                <Icon className="w-5 h-5" />
               </div>
-
-              <div>
-                <h3 className="font-display font-bold text-[14.5px] sm:text-[16px] text-[#14172B] leading-snug">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-[#8A8E9E] uppercase tracking-wider">
+                  Paso {step.num}
+                </p>
+                <h3 className="font-display font-bold text-[15px] sm:text-[16px] text-[#14172B] leading-snug mt-0.5">
                   {step.title}
                 </h3>
-                <p className="text-[12.5px] sm:text-[13.5px] text-[#5B6073] mt-1 leading-snug">
-                  {step.tag}
-                </p>
+                <p className="text-[12.5px] text-[#5B6073] mt-0.5">{step.tag}</p>
               </div>
-
-              {idx < PIPELINE.length - 1 && (
-                <div className="hidden lg:flex justify-end pt-1">
-                  <ArrowRight className="w-4 h-4 text-[#C7C9D3]" />
-                </div>
-              )}
             </div>
           );
         })}
@@ -93,7 +77,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ embedded =
   return (
     <section
       id="como-funciona"
-      className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-t border-[#EAE8E3]/70 scroll-mt-24"
+      className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 border-t border-[#EAE8E3]/70 scroll-mt-24"
     >
       {content}
     </section>

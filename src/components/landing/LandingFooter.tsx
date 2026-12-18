@@ -7,33 +7,27 @@ interface LandingFooterProps {
 
 export const LandingFooter: React.FC<LandingFooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="border-t border-[#EAE8E3] bg-white py-6 px-4 sm:px-6 lg:px-8 mt-auto">
-      <div className="max-w-[1160px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+    <footer className="border-t border-[#EAE8E3] bg-white py-5 px-4 sm:px-6 lg:px-8 mt-auto">
+      <div className="max-w-[1160px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="flex items-center gap-3.5 text-left cursor-pointer group"
+          className="flex items-center gap-3 text-left cursor-pointer group"
         >
           <img
             src="/logo-altoque.webp"
-            alt="altoque — Ventas al instante"
+            alt="altoque"
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="w-11 h-11 rounded-xl object-contain border border-[#EAE8E3] bg-white p-1"
+            className="w-9 h-9 rounded-xl object-contain border border-[#EAE8E3] bg-white p-1"
           />
-          <div>
-            <p className="font-display font-extrabold text-[15.5px] text-[#14172B] group-hover:text-[#4648E5] transition-colors">
-              altoque · Ventas al instante
-            </p>
-            <p className="text-[12.5px] text-[#5B6073]">
-              Automatización determinista + IA táctica para agencias de turismo.
-            </p>
-          </div>
+          <span className="font-display font-extrabold text-[15px] text-[#14172B] group-hover:text-[#4648E5] transition-colors">
+            altoque
+          </span>
         </button>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#5B6073]">
-          <span className="font-semibold text-[#14172B]">Samir Márquez · CPSO</span>
           <a
             href="mailto:huertosamir@gmail.com"
             className="inline-flex items-center gap-1.5 hover:text-[#4648E5] transition-colors"

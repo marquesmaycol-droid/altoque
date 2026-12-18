@@ -13,27 +13,27 @@ interface ChatBubble {
 const CHIPS = [
   {
     id: 'cupos',
-    label: '¿2 cupos Valle Sagrado mañana?',
+    label: '¿Cupos mañana?',
     answer:
-      '¡Sí! Quedan {stock} cupos para Valle Sagrado Full Day mañana (7:30 a.m.). Tarifa total para 2 pax: S/ 300 (incluye recojo en hotel, Pisac, buffet en Urubamba y Ollantaytambo).',
+      '¡Sí! Quedan {stock} cupos para Valle Sagrado mañana (7:30 a.m.). Total 2 pax: S/ 300 (incluye recojo, Pisac, buffet y Ollantaytambo).',
   },
   {
     id: 'lluvia',
-    label: '¿Llueve mucho en la mañana?',
+    label: '¿Llueve mucho?',
     answer:
-      'Entre 7:30 a.m. y 1:00 p.m. suele estar despejado o nublado; si hay llovizna por la tarde entregamos ponchos impermeables y operamos normal.',
+      'En la mañana suele estar despejado; si llovizna en la tarde damos poncho y operamos normal.',
   },
   {
     id: 'altura',
-    label: '¿Es pesado por la altura?',
+    label: '¿Es muy pesado?',
     answer:
-      'Es muy llevadero: el Valle Sagrado está a 2,800 m (más bajo que Cusco ciudad a 3,399 m). Las caminatas son suaves y el bus llega cerca a cada sitio.',
+      'Es muy llevadero: 2,800 m (más bajo que Cusco). Caminatas suaves y bus directo.',
   },
   {
     id: 'pago',
-    label: '¿Aceptan Yape o tarjeta?',
+    label: '¿Yape o tarjeta?',
     answer:
-      'Sí, aceptamos Yape, Plin, transferencia BCP/BBVA o enlace seguro con tarjeta Visa/Mastercard sin recargo adicional.',
+      'Sí: Yape, Plin, transferencia o tarjeta sin recargo.',
   },
 ];
 
@@ -53,7 +53,7 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
     {
       id: 'init-1',
       sender: 'bot',
-      text: '¡Hola! Soy el asistente de Carmen Tours Cusco. Pregúntame por horarios, clima o cupos para mañana.',
+      text: '¡Hola! Soy el asistente de Carmen Tours. ¿En qué tour te ayudo?',
       time: '23:15',
     },
   ]);
@@ -132,7 +132,7 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
       {
         id: 'init-1',
         sender: 'bot',
-        text: '¡Hola! Soy el asistente de Carmen Tours Cusco. Pregúntame por horarios, clima o cupos para mañana.',
+        text: '¡Hola! Soy el asistente de Carmen Tours. ¿En qué tour te ayudo?',
         time: '23:15',
       },
     ]);
@@ -177,21 +177,18 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
   const content = (
     <div className="max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
         {/* Left Controls & Live Stock Indicator (2nd on mobile so phone is first!) */}
-        <div className="order-2 lg:order-1 lg:col-span-6 space-y-5 sm:space-y-6">
+        <div className="order-2 lg:order-1 lg:col-span-6 space-y-5">
           <div className="hidden lg:block">
-            <p className="text-[13px] font-semibold text-[#4648E5] mb-2">
-              Demo interactiva de WhatsApp
-            </p>
-            <h2 className="font-display font-extrabold text-[30px] sm:text-[40px] leading-[1.12] tracking-[-0.025em] text-[#14172B] text-balance mb-4">
-              Pruébalo como si fueras un turista escribiendo a las 11:15 p.m.
+            <h2 className="font-display font-extrabold text-[32px] sm:text-[38px] leading-[1.12] tracking-[-0.025em] text-[#14172B] mb-2">
+              Pruébalo en vivo
             </h2>
-            <p className="text-[16px] text-[#5B6073] leading-relaxed">
-              Toca las preguntas rápidas. Al confirmar 2 cupos, el sistema descuenta tu inventario real y emite el código de reserva sin exponer tus costos netos.
+            <p className="text-[16px] text-[#5B6073]">
+              Toca una duda o confirma cupos para ver el descuento en tiempo real.
             </p>
           </div>
 
-          {/* Live Inventory Card (desktop controls; mobile has inline chips inside phone) */}
-          <div className="hidden lg:block bg-white border border-[#EAE8E3] rounded-3xl p-5 shadow-[0_10px_28px_rgba(20,23,43,0.04)]">
+          {/* Live Inventory Card */}
+          <div className="hidden lg:block bg-white border border-[#EAE8E3] rounded-3xl p-5 shadow-[0_8px_24px_rgba(20,23,43,0.04)]">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1EFEA]">
               <div className="flex items-center gap-3">
                 <img
@@ -204,7 +201,7 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
                   <p className="font-display font-bold text-[15px] text-[#14172B]">
                     {valle.name} · S/ {valle.pvp}
                   </p>
-                  <p className="text-[12.5px] text-[#5B6073]">Salida mañana 7:30 a.m.</p>
+                  <p className="text-[12.5px] text-[#5B6073]">Mañana · 7:30 a.m.</p>
                 </div>
               </div>
               <span
@@ -214,14 +211,11 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
                     : 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
                 }`}
               >
-                Quedan {stock} cupos
+                {stock} cupos
               </span>
             </div>
 
             <div className="pt-4 space-y-3">
-              <p className="text-[12.5px] font-semibold text-[#5B6073]">
-                Toca un mensaje para simular la conversación:
-              </p>
               <div className="flex flex-wrap gap-2">
                 {CHIPS.map((chip) => {
                   const used = usedChips.includes(chip.id);
@@ -255,7 +249,7 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
                   }`}
                 >
                   <Check className="w-4 h-4" />
-                  <span>{confirmed ? 'Reserva #ATQ-409 confirmada' : 'Confirmar 2 cupos'}</span>
+                  <span>{confirmed ? 'Confirmada #ATQ-409' : 'Confirmar 2 cupos'}</span>
                 </button>
 
                 <button
@@ -264,7 +258,7 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-[13px] font-semibold text-[#5B6073] hover:text-[#14172B] hover:bg-[#F1EFEA] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reiniciar demo</span>
+                  <span>Reiniciar</span>
                 </button>
               </div>
             </div>
@@ -272,7 +266,7 @@ export const DemoSection: React.FC<DemoSectionProps> = ({ embedded = false }) =>
 
           <div className="inline-flex items-center gap-2 text-[13px] font-medium text-[#008F63]">
             <ShieldCheck className="w-4 h-4" />
-            <span>Verificado: el turista nunca ve tu costo neto ni tu piso mínimo.</span>
+            <span>Costos netos siempre privados.</span>
           </div>
         </div>
 
