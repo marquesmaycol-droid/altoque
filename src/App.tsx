@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AltoqueProvider } from './store/altoqueStore';
 import { LandingNavbar, TopSpaceId } from './components/landing/LandingNavbar';
 import { HeroSection } from './components/landing/HeroSection';
-import { WhyAltoqueSection } from './components/landing/WhyAltoqueSection';
+import { HowItWorksSection } from './components/landing/HowItWorksSection';
 import { LandingFooter } from './components/landing/LandingFooter';
 import { PortalTab } from './types/altoque';
 
@@ -30,7 +30,6 @@ type AppRoute =
   | {
       view: 'landing';
       space: TopSpaceId;
-      whyTab: 'problema' | 'solucion';
       liveTab: 'whatsapp' | 'portal';
       scrollToFaq?: boolean;
       portalTab: PortalTab;
@@ -56,7 +55,6 @@ function parseRoute(pathname: string): AppRoute {
     return {
       view: 'landing',
       space: 'demo',
-      whyTab: 'problema',
       liveTab: 'whatsapp',
       portalTab: 'hoy',
     };
@@ -66,7 +64,6 @@ function parseRoute(pathname: string): AppRoute {
     return {
       view: 'landing',
       space: 'portal',
-      whyTab: 'problema',
       liveTab: 'portal',
       portalTab: 'hoy',
     };
@@ -76,7 +73,6 @@ function parseRoute(pathname: string): AppRoute {
     return {
       view: 'landing',
       space: 'planes',
-      whyTab: 'problema',
       liveTab: 'whatsapp',
       scrollToFaq: clean !== '/planes',
       portalTab: 'hoy',
@@ -86,7 +82,6 @@ function parseRoute(pathname: string): AppRoute {
   return {
     view: 'landing',
     space: 'inicio',
-    whyTab: clean === '/como-funciona' ? 'solucion' : 'problema',
     liveTab: 'whatsapp',
     portalTab: 'hoy',
   };
@@ -173,7 +168,7 @@ function AppRouter() {
         return (
           <>
             <HeroSection onNavigate={navigate} onScrollToDemo={() => navigate('/demo')} />
-            <WhyAltoqueSection initialTab={route.whyTab} onNavigate={navigate} />
+            <HowItWorksSection />
           </>
         );
       case 'demo':
