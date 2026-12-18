@@ -7,7 +7,7 @@ interface LandingFooterProps {
 
 export const LandingFooter: React.FC<LandingFooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="border-t border-[#EAE8E3] bg-white pt-6 pb-24 md:pb-6 px-4 sm:px-6 lg:px-8 mt-auto">
+    <footer className="border-t border-[#EAE8E3] bg-white py-6 px-4 sm:px-6 lg:px-8 mt-auto">
       <div className="max-w-[1160px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
         <button
           type="button"
@@ -17,6 +17,8 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onNavigate }) => {
           <img
             src="/logo-altoque.webp"
             alt="altoque — Ventas al instante"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-11 h-11 rounded-xl object-contain border border-[#EAE8E3] bg-white p-1"
           />

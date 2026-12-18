@@ -13,10 +13,10 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
   onNavigate,
 }) => {
   return (
-    <section className="py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <section className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1160px] mx-auto">
-        {/* Top Switcher Bar synced with URL (/demo <-> /portal) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 pb-4 sm:pb-5 border-b border-[#EAE8E3]/80">
+        {/* Unified Top Switcher synced with URL (/demo <-> /portal) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 pb-4 border-b border-[#EAE8E3]/80">
           <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex items-center p-1 rounded-full bg-[#ECEAE4] border border-[#E2DFD7]">
             <button
               type="button"
@@ -28,8 +28,7 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
               }`}
             >
               <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008F63] shrink-0" />
-              <span className="sm:hidden">Chat WhatsApp</span>
-              <span className="hidden sm:inline">Simulador WhatsApp</span>
+              <span>Chat WhatsApp</span>
             </button>
             <button
               type="button"
@@ -47,10 +46,10 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
 
           <button
             type="button"
-            onClick={() => onNavigate('/planes')}
-            className="hidden sm:inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#4648E5] hover:text-[#3739C8] transition-colors cursor-pointer whitespace-nowrap"
+            onClick={() => onNavigate(activeTab === 'portal' ? '/app' : '/planes')}
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#4648E5] hover:text-[#3739C8] transition-colors self-start sm:self-auto cursor-pointer whitespace-nowrap"
           >
-            <span>Ver planes desde S/ 0 fijo</span>
+            <span>{activeTab === 'portal' ? 'Abrir portal completo' : 'Ver planes desde S/ 0'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

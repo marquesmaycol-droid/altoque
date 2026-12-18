@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { AltoqueProvider } from './store/altoqueStore';
 import { LandingNavbar, TopSpaceId } from './components/landing/LandingNavbar';
 import { HeroSection } from './components/landing/HeroSection';
@@ -195,17 +194,9 @@ function AppRouter() {
       <LandingNavbar activeSpace={route.space} onNavigate={navigate} />
       <main className="flex-1">
         <Suspense fallback={<ViewFallback />}>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={route.space === 'portal' ? 'demo' : route.space}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {renderSpace()}
-            </motion.div>
-          </AnimatePresence>
+          <div key={route.space === 'portal' ? 'demo' : route.space} className="animate-view-enter">
+            {renderSpace()}
+          </div>
         </Suspense>
       </main>
       <LandingFooter onNavigate={navigate} />

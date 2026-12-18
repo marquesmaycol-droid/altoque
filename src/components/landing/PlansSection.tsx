@@ -24,27 +24,7 @@ export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
   return (
     <section id="planes" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 scroll-mt-24">
       <div className="max-w-[1160px] mx-auto">
-        {/* Mobile Quick Jump Strip */}
-        <div className="md:hidden flex items-center justify-center gap-1.5 mb-5">
-          {[
-            { id: 'planes', label: 'Planes' },
-            { id: 'comparativa', label: 'Comparativa' },
-            { id: 'faq', label: 'Preguntas frecuentes' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              className="px-3 py-1.5 rounded-full bg-white border border-[#EAE8E3] text-[12px] font-semibold text-[#373B4E] active:bg-[#EEF2FF] active:text-[#4648E5] cursor-pointer touch-manipulation"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Heading + Season Toggle matching Image 3 */}
+        {/* Heading + Season Toggle */}
         <div className="text-center max-w-[760px] mx-auto mb-10">
           <h2 className="font-display font-extrabold text-[32px] sm:text-[42px] leading-[1.12] tracking-[-0.025em] text-[#14172B] text-balance mb-6">
             Solo pagas cuando cierras una reserva.
@@ -189,21 +169,6 @@ export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
                 </li>
               </ul>
             </button>
-
-            {/* Micro-Card: Motor híbrido 85 / 15 */}
-            <div className="bg-white border border-[#EAE8E3] rounded-[20px] p-5 shadow-[0_6px_18px_rgba(20,23,43,0.03)]">
-              <p className="font-display font-bold text-[14.5px] text-[#14172B] mb-3">
-                Motor híbrido 85 / 15
-              </p>
-              <div className="h-2.5 w-full rounded-full overflow-hidden flex gap-1 bg-[#F1EFEA] mb-2.5">
-                <div className="h-full bg-[#10B981] rounded-l-full" style={{ width: '85%' }} />
-                <div className="h-full bg-[#F23F5E] rounded-r-full" style={{ width: '15%' }} />
-              </div>
-              <div className="flex items-center justify-between text-[12px] font-medium tabular-nums">
-                <span className="text-[#008F63]">85% Determinista (precios y cupos)</span>
-                <span className="text-[#F23F5E]">15% IA Táctica (dudas)</span>
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Comparativa rápida */}

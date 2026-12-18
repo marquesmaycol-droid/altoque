@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Landmark, MapPin, Play, Sparkles, Timer, Users } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowRight, Check, MapPin, Play } from 'lucide-react';
 import { useAltoque } from '../../store/altoqueStore';
 
 interface HeroSectionProps {
@@ -85,30 +84,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
     <section id="inicio" className="py-6 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-8 items-center">
         {/* Left Column */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-6 flex flex-col items-start"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#EAE8E3] shadow-[0_2px_8px_rgba(20,23,43,0.04)] text-[13px] font-medium text-[#2F3347] mb-7">
+        <div className="lg:col-span-6 flex flex-col items-start animate-view-enter">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#EAE8E3] text-[13px] font-medium text-[#2F3347] mb-6">
             <span className="w-2 h-2 rounded-full bg-[#10B981]" />
             <span>Cusco · Piloto 2026</span>
           </div>
 
-          <h1 className="font-display font-extrabold text-[34px] sm:text-[52px] lg:text-[58px] leading-[1.06] tracking-[-0.03em] text-[#14172B] text-balance mb-4 sm:mb-6">
+          <h1 className="font-display font-extrabold text-[34px] sm:text-[50px] lg:text-[56px] leading-[1.06] tracking-[-0.03em] text-[#14172B] text-balance mb-4 sm:mb-6">
             Tus anuncios cerrados por WhatsApp, 24/7.
           </h1>
 
-          <p className="text-[16px] sm:text-[19px] leading-[1.55] sm:leading-[1.6] text-[#5B6073] max-w-[490px] mb-6 sm:mb-9">
+          <p className="text-[16px] sm:text-[18.5px] leading-[1.55] sm:leading-[1.6] text-[#5B6073] max-w-[480px] mb-6 sm:mb-8">
             Respuestas con cupos reales y precios exactos en menos de 10 segundos. Sin cuotas fijas.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3.5 sm:gap-5 mb-7 sm:mb-10">
+          <div className="flex flex-wrap items-center gap-3.5 sm:gap-5">
             <button
               type="button"
               onClick={() => onNavigate('/registro')}
-              className="inline-flex items-center gap-2.5 bg-[#4648E5] hover:bg-[#3739C8] text-white font-semibold text-[15px] px-6 py-3.5 rounded-full shadow-[0_10px_24px_rgba(70,72,229,0.28)] transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-2.5 bg-[#4648E5] hover:bg-[#3739C8] text-white font-semibold text-[15px] px-6 py-3.5 rounded-full shadow-[0_8px_22px_rgba(70,72,229,0.24)] transition-all duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer"
             >
               <span>Probar gratis (S/ 0 fijo)</span>
               <ArrowRight className="w-4 h-4" />
@@ -123,35 +117,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
               <span>Ver demo en vivo</span>
             </button>
           </div>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] font-medium text-[#6B7083]">
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-[#7C8194]" />
-              Paqarina Wasi
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Landmark className="w-4 h-4 text-[#7C8194]" />
-              UNSAAC
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#7C8194]" />
-              ProInnóvate
-            </span>
-          </div>
-        </motion.div>
+        </div>
 
         {/* Right Asymmetric Composition */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-6 relative pb-2 sm:pb-16 lg:pl-8"
-        >
+        <div className="lg:col-span-6 relative pb-2 sm:pb-16 lg:pl-8 animate-view-enter">
           {/* Main Scenic Photo Container */}
           <div className="relative ml-auto w-full sm:w-[88%] rounded-[24px] overflow-hidden border border-[#EAE8E3] shadow-[0_20px_50px_rgba(20,23,43,0.10)] bg-[#E8EFEA] aspect-[4/3]">
             <img
               src="/images/valle-sagrado-hero.jpg"
               alt="Valle Sagrado de los Incas en Cusco"
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
@@ -162,12 +138,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
               <MapPin className="w-3.5 h-3.5 text-[#008F63]" />
               <span>Valle Sagrado · {cuposLeft} cupos</span>
             </div>
-          </div>
-
-          {/* Floating Right Badge: 8 seg · Respuesta 24/7 */}
-          <div className="hidden sm:inline-flex items-center gap-2 bg-white/95 backdrop-blur-md border border-[#EAE8E3] rounded-2xl px-4 py-2.5 text-[13px] font-semibold text-[#14172B] shadow-[0_12px_32px_rgba(20,23,43,0.10)] absolute top-14 -right-2 lg:-right-4 z-20">
-            <Timer className="w-4 h-4 text-[#5B6073]" />
-            <span>8 seg · Respuesta 24/7</span>
           </div>
 
           {/* Overlapping Interactive Chat Card */}
@@ -262,7 +232,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
               </button>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
