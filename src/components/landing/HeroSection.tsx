@@ -81,7 +81,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
   };
 
   return (
-    <section id="inicio" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <section id="inicio" className="py-5 sm:py-9 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
         {/* Left Column */}
         <div className="lg:col-span-6 flex flex-col items-start animate-view-enter">

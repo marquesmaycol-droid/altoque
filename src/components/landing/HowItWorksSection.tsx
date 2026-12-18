@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarCheck2, Cpu, Megaphone, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, Cpu, Megaphone, Sparkles } from 'lucide-react';
 
 interface HowItWorksSectionProps {
   embedded?: boolean;
@@ -8,62 +8,50 @@ interface HowItWorksSectionProps {
 const STEPS = [
   {
     num: '1',
-    title: 'Tocan tu anuncio',
-    tag: 'Mismo WhatsApp',
+    label: 'Anuncio',
     icon: Megaphone,
-    color: 'bg-[#EEF2FF] text-[#4648E5]',
+    bg: 'bg-[#EEF2FF] text-[#4648E5]',
   },
   {
     num: '2',
-    title: 'Ven cupo y precio',
-    tag: 'Stock real 24/7',
+    label: 'Cupos 24/7',
     icon: Cpu,
-    color: 'bg-[#ECFDF5] text-[#008F63]',
+    bg: 'bg-[#F3F4F6] text-[#14172B]',
   },
   {
     num: '3',
-    title: 'Resuelve dudas',
-    tag: 'Clima, recojo, pagos',
+    label: 'Dudas',
     icon: Sparkles,
-    color: 'bg-[#FEF3C7] text-[#B45309]',
+    bg: 'bg-[#FEF3C7] text-[#B45309]',
   },
   {
     num: '4',
-    title: 'Reserva cerrada',
-    tag: 'Cupo descontado',
+    label: 'Reserva',
     icon: CalendarCheck2,
-    color: 'bg-[#4648E5] text-white',
+    bg: 'bg-[#ECFDF5] text-[#008F63]',
   },
 ];
 
 export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ embedded = false }) => {
   const content = (
-    <div className="max-w-[1160px] mx-auto space-y-5">
-      <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] tracking-[-0.02em] text-[#14172B]">
-        Así funciona
-      </h2>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {STEPS.map((step) => {
+    <div className="max-w-[1160px] mx-auto">
+      <div className="bg-white border border-[#EAE8E3] rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-3 sm:gap-2 shadow-[0_2px_12px_rgba(20,23,43,0.03)]">
+        {STEPS.map((step, idx) => {
           const Icon = step.icon;
           return (
-            <div
-              key={step.num}
-              className="bg-white border border-[#EAE8E3] rounded-2xl p-4 sm:p-5 flex items-start gap-3.5"
-            >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${step.color}`}>
-                <Icon className="w-5 h-5" />
+            <React.Fragment key={step.num}>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${step.bg}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <span className="font-display font-bold text-[13.5px] sm:text-[14.5px] text-[#14172B] whitespace-nowrap">
+                  {step.num}. {step.label}
+                </span>
               </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[#8A8E9E] uppercase tracking-wider">
-                  Paso {step.num}
-                </p>
-                <h3 className="font-display font-bold text-[15px] sm:text-[16px] text-[#14172B] leading-snug mt-0.5">
-                  {step.title}
-                </h3>
-                <p className="text-[12.5px] text-[#5B6073] mt-0.5">{step.tag}</p>
-              </div>
-            </div>
+              {idx < STEPS.length - 1 && (
+                <ArrowRight className="hidden sm:block w-4 h-4 text-[#C7C9D3] shrink-0" />
+              )}
+            </React.Fragment>
           );
         })}
       </div>
@@ -77,7 +65,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({ embedded =
   return (
     <section
       id="como-funciona"
-      className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 border-t border-[#EAE8E3]/70 scroll-mt-24"
+      className="py-4 sm:py-6 px-4 sm:px-6 lg:px-8 scroll-mt-24"
     >
       {content}
     </section>
