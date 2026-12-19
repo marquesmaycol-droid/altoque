@@ -22,19 +22,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
   };
 
   return (
-    <section id="inicio" className="py-5 sm:py-9 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 items-center">
-        {/* Left Column */}
-        <div className="lg:col-span-5 flex flex-col items-start animate-view-enter">
-          <h1 className="font-display font-extrabold text-[36px] sm:text-[50px] lg:text-[56px] leading-[1.06] tracking-[-0.03em] text-[#14172B] text-balance mb-4">
+    <section id="inicio" className="py-5 sm:py-9 lg:py-11 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1160px] mx-auto flex flex-col items-center gap-8 sm:gap-10 lg:gap-11">
+        {/* Top Copy & CTAs */}
+        <div className="flex flex-col items-center text-center max-w-[760px] mx-auto animate-view-enter">
+          <h1 className="font-display font-extrabold text-[36px] sm:text-[50px] lg:text-[58px] leading-[1.06] tracking-[-0.03em] text-[#14172B] text-balance mb-4">
             Vende tus tours por WhatsApp, 24/7.
           </h1>
 
-          <p className="text-[17px] sm:text-[19px] leading-[1.5] text-[#5B6073] max-w-[430px] mb-7">
+          <p className="text-[17px] sm:text-[19px] leading-[1.5] text-[#5B6073] max-w-[520px] mb-7">
             Cupos reales y reservas al instante. Sin pagos fijos.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3.5 sm:gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
             <button
               type="button"
               onClick={() => onNavigate('/registro')}
@@ -55,8 +55,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onScrollTo
           </div>
         </div>
 
-        {/* Right 2D Canva-Pro Storyline */}
-        <div className="lg:col-span-7 animate-view-enter">
+        {/* Bottom 2D Canva-Pro Storyline */}
+        <div className="w-full max-w-[820px] mx-auto animate-view-enter">
           <HeroStoryline initialCupos={initialCupos} />
         </div>
       </div>
