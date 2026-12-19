@@ -191,6 +191,31 @@
   }
 }
 
+@keyframes zzzFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 6px) scale(0.75);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -14px) scale(1.1);
+  }
+}
+
+@keyframes steamRise {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-4px);
+  }
+}
+
 .anim-bubble {
   animation: bubbleSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -216,6 +241,14 @@
   animation: floatSlow 3.6s ease-in-out infinite;
 }
 
+.anim-zzz {
+  animation: zzzFloat 2.4s ease-in-out infinite;
+}
+
+.anim-steam {
+  animation: steamRise 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -230,7 +263,9 @@
   .anim-bubble,
   .anim-draw,
   .anim-progress,
-  .anim-dash {
+  .anim-dash,
+  .anim-zzz,
+  .anim-steam {
     animation: none;
   }
 }
