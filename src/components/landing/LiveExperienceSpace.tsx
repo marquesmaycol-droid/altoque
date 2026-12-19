@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -14,6 +14,8 @@ import {
   Play,
   RotateCcw,
   Ticket,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 interface LiveExperienceSpaceProps {
@@ -36,16 +38,114 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
 }) => {
   const [scene, setScene] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [tick, setTick] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const preloadAudioRef = useRef<HTMLAudioElement | null>(null);
+  const advancedSceneRef = useRef<number>(-1);
+  const containerRef = useRef<HTMLElement | null>(null);
+
+  // Reset to step 1 from zero with sound enabled whenever switching between Celular and Tu Panel
+  useEffect(() => {
+    setScene(0);
+    setPlaying(true);
+    setMuted(false);
+    setTick((t) => t + 1);
+  }, [activeTab]);
 
   useEffect(() => {
     if (!playing) return;
+    const fallbackMs = muted ? SCENE_DURATION_MS : 8000;
     const timer = setInterval(() => {
       setScene((prev) => (prev + 1) % STEPS.length);
       setTick((t) => t + 1);
-    }, SCENE_DURATION_MS);
+    }, fallbackMs);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [playing, muted, scene]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!playing || muted) {
+      audio.pause();
+      return;
+    }
+    const prefix = activeTab === 'portal' ? 'panel' : 'demo';
+    advancedSceneRef.current = -1;
+    audio.src = `/audio/${prefix}-${scene + 1}.mp3`;
+    audio.currentTime = 0;
+
+    // Preload next scene audio for seamless transition
+    const nextIdx = (scene + 1) % STEPS.length;
+    if (!preloadAudioRef.current) {
+      preloadAudioRef.current = new Audio();
+      preloadAudioRef.current.preload = 'auto';
+    }
+    preloadAudioRef.current.src = `/audio/${prefix}-${nextIdx + 1}.mp3`;
+    preloadAudioRef.current.load();
+
+    const tryPlay = () => {
+      audio.play().catch(() => {
+        // If browser blocks autoplay before user gesture, unlock on first interaction
+        const unlock = () => {
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('keydown', unlock);
+          if (audioRef.current && !muted && playing) {
+            audioRef.current.play().catch(() => {});
+          }
+        };
+        window.addEventListener('pointerdown', unlock, { once: true });
+        window.addEventListener('keydown', unlock, { once: true });
+      });
+    };
+
+    tryPlay();
+  }, [playing, muted, scene, activeTab]);
+
+  const advanceScene = () => {
+    if (!playing || muted || advancedSceneRef.current === scene) return;
+    advancedSceneRef.current = scene;
+    setScene((prev) => (prev + 1) % STEPS.length);
+    setTick((t) => t + 1);
+  };
+
+  const handleAudioTimeUpdate = () => {
+    const audio = audioRef.current;
+    if (!audio || !audio.duration || Number.isNaN(audio.duration)) return;
+    if (audio.currentTime >= audio.duration - 0.16) {
+      advanceScene();
+    }
+  };
+
+  const handleAudioEnded = () => {
+    advanceScene();
+  };
+
+  // Auto-pause demo & audio when scrolling out of the playback zone or switching browser tabs
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          setPlaying(false);
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+
+    const handleVisibility = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      audioRef.current?.pause();
+    };
+  }, []);
 
   const goTo = (idx: number) => {
     setPlaying(false);
@@ -64,7 +164,7 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
   const sold = scene >= 2;
 
   return (
-    <section className="py-4 sm:py-9 px-2.5 sm:px-6 lg:px-8">
+    <section ref={containerRef} className="py-4 sm:py-9 px-2.5 sm:px-6 lg:px-8">
       <div className="max-w-[780px] mx-auto space-y-4 sm:space-y-6">
         {/* Top Title + Minimal View Switch */}
         <div className="text-center space-y-2.5 sm:space-y-3">
@@ -188,6 +288,19 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
               </button>
               <button
                 type="button"
+                onClick={() => setMuted((m) => !m)}
+                aria-label={muted ? 'Activar voz' : 'Silenciar voz'}
+                title={muted ? 'Activar voz' : 'Silenciar voz'}
+                className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
+                  muted
+                    ? 'bg-white border-[#EAE8E3] text-[#5B6073] hover:text-[#14172B]'
+                    : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4648E5]'
+                }`}
+              >
+                {muted ? <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              </button>
+              <button
+                type="button"
                 onClick={handleNext}
                 aria-label="Siguiente"
                 className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#373B4E] hover:text-[#14172B] cursor-pointer shrink-0"
@@ -203,6 +316,13 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
                 <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </button>
             </div>
+            <audio
+              ref={audioRef}
+              preload="auto"
+              onTimeUpdate={handleAudioTimeUpdate}
+              onEnded={handleAudioEnded}
+              className="hidden"
+            />
 
             <button
               type="button"

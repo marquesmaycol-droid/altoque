@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -16,6 +16,8 @@ import {
   Sparkles,
   Sun,
   Ticket,
+  Volume2,
+  VolumeX,
   Zap,
 } from 'lucide-react';
 
@@ -59,7 +61,12 @@ const CHAPTER_DURATION_MS = 3800;
 export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) => {
   const [chapter, setChapter] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [tick, setTick] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const preloadAudioRef = useRef<HTMLAudioElement | null>(null);
+  const advancedChapterRef = useRef<number>(-1);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   // Subtle 3D tilt tracking on pointer hover
@@ -72,12 +79,81 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
 
   useEffect(() => {
     if (!playing) return;
+    const fallbackMs = muted ? CHAPTER_DURATION_MS : 8000;
     const timer = setInterval(() => {
       setChapter((prev) => (prev + 1) % STORY_CHAPTERS.length);
       setTick((t) => t + 1);
-    }, CHAPTER_DURATION_MS);
+    }, fallbackMs);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [playing, muted, chapter]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!playing || muted) {
+      audio.pause();
+      return;
+    }
+    advancedChapterRef.current = -1;
+    audio.src = `/audio/historia-${chapter + 1}.mp3`;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+
+    // Preload next scene audio so transitions have zero network/decode gap
+    const nextIdx = (chapter + 1) % STORY_CHAPTERS.length;
+    if (!preloadAudioRef.current) {
+      preloadAudioRef.current = new Audio();
+      preloadAudioRef.current.preload = 'auto';
+    }
+    preloadAudioRef.current.src = `/audio/historia-${nextIdx + 1}.mp3`;
+    preloadAudioRef.current.load();
+  }, [playing, muted, chapter]);
+
+  const advanceChapter = () => {
+    if (!playing || muted || advancedChapterRef.current === chapter) return;
+    advancedChapterRef.current = chapter;
+    setChapter((prev) => (prev + 1) % STORY_CHAPTERS.length);
+    setTick((t) => t + 1);
+  };
+
+  const handleAudioTimeUpdate = () => {
+    const audio = audioRef.current;
+    if (!audio || !audio.duration || Number.isNaN(audio.duration)) return;
+    // Trim ~160ms trailing silence for fluid scene-to-scene flow
+    if (audio.currentTime >= audio.duration - 0.16) {
+      advanceChapter();
+    }
+  };
+
+  const handleAudioEnded = () => {
+    advanceChapter();
+  };
+
+  // Auto-pause video & audio when scrolling out of the playback zone or switching browser tabs
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          setPlaying(false);
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+
+    const handleVisibility = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      audioRef.current?.pause();
+    };
+  }, []);
 
   const handleSelect = (idx: number) => {
     setPlaying(false);
@@ -105,6 +181,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
 
   return (
     <div
+      ref={containerRef}
       className="rounded-[28px] bg-white border border-[#EAE8E3] shadow-[0_24px_60px_rgba(20,23,43,0.12)] overflow-hidden"
       style={{ perspective: 1100 }}
     >
@@ -165,8 +242,30 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
           >
             {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? 'Activar voz' : 'Silenciar voz'}
+            title={muted ? 'Activar voz' : 'Silenciar voz'}
+            className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full border flex items-center justify-center cursor-pointer touch-manipulation transition-colors ${
+              muted
+                ? 'bg-white border-[#EAE8E3] text-[#5B6073]'
+                : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4648E5]'
+            }`}
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
         </div>
       </div>
+
+      <audio
+        ref={audioRef}
+        preload="auto"
+        onTimeUpdate={handleAudioTimeUpdate}
+        onEnded={handleAudioEnded}
+        className="hidden"
+      />
 
       {/* Animated Progress Strip */}
       <div className="h-1 w-full bg-[#F1EFEA] overflow-hidden">
