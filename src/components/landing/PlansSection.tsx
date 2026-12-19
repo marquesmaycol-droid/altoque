@@ -7,44 +7,18 @@ interface PlansSectionProps {
 }
 
 export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
-  const { state, setPlan, setSeasonMode } = useAltoque();
-  const { plan, seasonMode } = state.agency;
+  const { state, setPlan } = useAltoque();
+  const { plan } = state.agency;
 
-  const isLowSeason = seasonMode === 'baja';
   const isSimbiotico = plan === 'simbiotico';
 
   return (
     <section id="planes" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 scroll-mt-24">
       <div className="max-w-[820px] mx-auto">
         <div className="text-center mb-8">
-          <h2 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.12] tracking-[-0.025em] text-[#14172B] mb-5">
+          <h2 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.12] tracking-[-0.025em] text-[#14172B]">
             Planes
           </h2>
-
-          <div className="grid grid-cols-2 w-full max-w-[320px] mx-auto sm:w-auto sm:max-w-none sm:inline-flex items-center p-1 rounded-full bg-[#ECEAE4] border border-[#E2DFD7]">
-            <button
-              type="button"
-              onClick={() => setSeasonMode('alta')}
-              className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation ${
-                !isLowSeason
-                  ? 'bg-white text-[#14172B] shadow-sm'
-                  : 'text-[#5B6073] hover:text-[#14172B]'
-              }`}
-            >
-              Temp. alta
-            </button>
-            <button
-              type="button"
-              onClick={() => setSeasonMode('baja')}
-              className={`px-4 py-1.5 rounded-full text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation ${
-                isLowSeason
-                  ? 'bg-white text-[#14172B] shadow-sm'
-                  : 'text-[#5B6073] hover:text-[#14172B]'
-              }`}
-            >
-              Temp. baja · S/ 0
-            </button>
-          </div>
         </div>
 
         {/* 2 Compact Visual Plan Cards */}
@@ -120,12 +94,12 @@ export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
                 </span>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#008F63] text-[12px] font-semibold tabular-nums">
-                {isLowSeason ? 'Pausado S/ 0' : '15+ ventas/mes'}
+                15+ ventas/mes
               </span>
             </div>
 
             <p className="font-display font-extrabold text-[32px] text-[#14172B] tracking-tight leading-none tabular-nums">
-              {isLowSeason ? 'S/ 0 / mes' : 'S/ 199 / mes'}
+              S/ 199 / mes
             </p>
             <p className="text-[13.5px] font-medium text-[#5B6073] mt-1.5 mb-4">
               + 5% por reserva cerrada
