@@ -30,7 +30,6 @@ type AppRoute =
   | {
       view: 'landing';
       space: TopSpaceId;
-      liveTab: 'whatsapp' | 'portal';
       scrollToFaq?: boolean;
       portalTab: PortalTab;
     }
@@ -51,20 +50,10 @@ function parseRoute(pathname: string): AppRoute {
     return { view: 'app', portalTab };
   }
 
-  if (clean === '/demo') {
+  if (clean === '/demo' || clean === '/portal') {
     return {
       view: 'landing',
       space: 'demo',
-      liveTab: 'whatsapp',
-      portalTab: 'hoy',
-    };
-  }
-
-  if (clean === '/portal') {
-    return {
-      view: 'landing',
-      space: 'portal',
-      liveTab: 'portal',
       portalTab: 'hoy',
     };
   }
@@ -73,7 +62,6 @@ function parseRoute(pathname: string): AppRoute {
     return {
       view: 'landing',
       space: 'planes',
-      liveTab: 'whatsapp',
       scrollToFaq: clean !== '/planes',
       portalTab: 'hoy',
     };
@@ -82,7 +70,6 @@ function parseRoute(pathname: string): AppRoute {
   return {
     view: 'landing',
     space: 'inicio',
-    liveTab: 'whatsapp',
     portalTab: 'hoy',
   };
 }
@@ -173,7 +160,7 @@ function AppRouter() {
         );
       case 'demo':
       case 'portal':
-        return <LiveExperienceSpace activeTab={route.liveTab} onNavigate={navigate} />;
+        return <LiveExperienceSpace onNavigate={navigate} />;
       case 'planes':
         return (
           <>
