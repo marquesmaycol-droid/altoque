@@ -13,43 +13,43 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
   onNavigate,
 }) => {
   return (
-    <section className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-[1160px] mx-auto">
-        {/* Unified Top Switcher synced with URL (/demo <-> /portal) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6 pb-4 border-b border-[#EAE8E3]/80">
+    <section className="py-5 sm:py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1040px] mx-auto">
+        {/* Clean, Mobile-First 2-Tab Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 sm:mb-8">
           <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex items-center p-1 rounded-full bg-[#ECEAE4] border border-[#E2DFD7]">
             <button
               type="button"
               onClick={() => onNavigate('/demo')}
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-2 rounded-full text-[13px] sm:text-[13.5px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation ${
                 activeTab === 'whatsapp'
                   ? 'bg-white text-[#14172B] shadow-sm'
                   : 'text-[#5B6073] hover:text-[#14172B]'
               }`}
             >
-              <MessageCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008F63] shrink-0" />
-              <span>Chat WhatsApp</span>
+              <MessageCircle className="w-4 h-4 text-[#008F63] shrink-0" />
+              <span>Flujo WhatsApp</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/portal')}
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-2 rounded-full text-[13px] sm:text-[13.5px] font-semibold transition-all cursor-pointer whitespace-nowrap touch-manipulation ${
                 activeTab === 'portal'
                   ? 'bg-white text-[#14172B] shadow-sm'
                   : 'text-[#5B6073] hover:text-[#14172B]'
               }`}
             >
-              <LayoutDashboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4648E5] shrink-0" />
-              <span>Portal de agencia</span>
+              <LayoutDashboard className="w-4 h-4 text-[#4648E5] shrink-0" />
+              <span>Cómo es el panel</span>
             </button>
           </div>
 
           <button
             type="button"
-            onClick={() => onNavigate(activeTab === 'portal' ? '/app' : '/planes')}
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#4648E5] hover:text-[#3739C8] transition-colors self-start sm:self-auto cursor-pointer whitespace-nowrap"
+            onClick={() => onNavigate('/registro')}
+            className="hidden sm:inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#4648E5] hover:text-[#3739C8] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <span>{activeTab === 'portal' ? 'Abrir portal completo' : 'Ver planes desde S/ 0'}</span>
+            <span>Activar en mi agencia</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
