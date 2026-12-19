@@ -58,7 +58,7 @@ const CHAPTER_DURATION_MS = 3800;
 
 export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) => {
   const [chapter, setChapter] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [tick, setTick] = useState(0);
   const prefersReducedMotion = useReducedMotion();
 
@@ -101,7 +101,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
 
   const current = STORY_CHAPTERS[chapter] ?? STORY_CHAPTERS[0];
   const sold = chapter >= 2;
-  const displayCupos = sold ? 0 : initialCupos;
+  const displayCupos = sold ? 0 : Math.max(2, initialCupos);
 
   return (
     <div
@@ -109,33 +109,33 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
       style={{ perspective: 1100 }}
     >
       {/* Top Story Bar */}
-      <div className="px-4 py-3 border-b border-[#EAE8E3] bg-[#FAF9F6] flex items-center justify-between gap-2">
+      <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[#EAE8E3] bg-[#FAF9F6] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <motion.span
             key={`time-${current.isMorning ? 'am' : 'pm'}`}
             initial={{ scale: 0.9, opacity: 0.6 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-[11.5px] font-bold shrink-0 ${
               current.isMorning
                 ? 'bg-[#FEF3C7] text-[#B45309]'
                 : 'bg-[#14172B] text-white'
             }`}
           >
             {current.isMorning ? (
-              <Sun className="w-3.5 h-3.5 text-[#D97706]" />
+              <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D97706]" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-[#A5B4FC]" />
+              <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#A5B4FC]" />
             )}
-            <span className="tabular-nums">{current.time}</span>
+            <span className="tabular-nums whitespace-nowrap">{current.time}</span>
           </motion.span>
-          <span className="text-[12px] font-bold text-[#4648E5] truncate">
+          <span className="hidden min-[460px]:inline text-[12px] font-bold text-[#4648E5] truncate">
             {current.badge}
           </span>
         </div>
 
         {/* Chapter Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {STORY_CHAPTERS.map((item, idx) => {
             const active = chapter === idx;
             return (
@@ -144,9 +144,9 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
                 type="button"
                 onClick={() => handleSelect(idx)}
                 aria-label={`Escena ${idx + 1}`}
-                className={`h-6 min-w-[24px] px-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer tabular-nums ${
+                className={`h-8 min-w-[34px] sm:h-7 sm:min-w-[28px] px-1.5 rounded-full text-[11.5px] sm:text-[11px] font-bold transition-all cursor-pointer tabular-nums touch-manipulation ${
                   active
-                    ? 'bg-[#4648E5] text-white shadow-xs scale-105'
+                    ? 'bg-[#4648E5] text-white shadow-xs'
                     : idx < chapter
                     ? 'bg-[#ECFDF5] text-[#008F63]'
                     : 'bg-white border border-[#EAE8E3] text-[#5B6073] hover:text-[#14172B]'
@@ -161,7 +161,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pausar historia' : 'Reproducir historia'}
-            className="w-6 h-6 rounded-full bg-[#14172B] text-white flex items-center justify-center cursor-pointer ml-0.5"
+            className="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#14172B] text-white flex items-center justify-center cursor-pointer ml-0.5 touch-manipulation"
           >
             {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
           </button>
@@ -201,7 +201,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0.25, scale: 0.985 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="relative"
+              className="relative bg-[#1B214A] sm:bg-transparent"
             >
               <svg
                 viewBox="0 0 560 276"
@@ -547,7 +547,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
 
               {/* === FOREGROUND 3D FLOATING GLASS / CLAY CARDS === */}
               <div
-                className="pointer-events-none absolute inset-x-0 top-5 sm:top-7 flex justify-center px-3"
+                className="pointer-events-none relative sm:absolute sm:inset-x-0 sm:top-7 flex justify-center px-3 pb-3 pt-1 sm:p-0"
                 style={{ transform: 'translateZ(28px)' }}
               >
                 <AnimatePresence mode="wait">
@@ -621,7 +621,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0.25, scale: 0.985 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="relative"
+              className="relative bg-[#ECFDF5] sm:bg-transparent"
             >
               <svg
                 viewBox="0 0 560 276"
@@ -764,7 +764,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
                 animate={{ opacity: 1, x: 0, scale: 1, rotateY: 0 }}
                 transition={{ type: 'spring', stiffness: 240, damping: 20, delay: 0.08 }}
                 style={{ transform: 'translateZ(30px)' }}
-                className="pointer-events-none absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-[50%] max-w-[242px] bg-white/95 backdrop-blur-md border border-[#EAE8E3] rounded-[20px] p-3 sm:p-4 shadow-[0_18px_40px_rgba(20,23,43,0.14)] space-y-2.5"
+                className="pointer-events-none relative sm:absolute sm:right-5 sm:top-1/2 sm:-translate-y-1/2 mx-3 mb-3 sm:m-0 w-auto sm:w-[50%] sm:max-w-[242px] bg-white/95 backdrop-blur-md border border-[#EAE8E3] rounded-[18px] sm:rounded-[20px] p-3 sm:p-4 shadow-[0_12px_28px_rgba(20,23,43,0.10)] sm:shadow-[0_18px_40px_rgba(20,23,43,0.14)] space-y-2.5"
               >
                 <p className="text-[11px] sm:text-[12px] font-bold text-[#5B6073]">
                   ☀️ Buenos días, Carmen
@@ -775,20 +775,20 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
                     <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11.5px] sm:text-[13px] font-extrabold text-[#14172B] truncate">
+                    <p className="text-[12px] sm:text-[13px] font-extrabold text-[#14172B] whitespace-nowrap">
                       #ATQ-409 · +S/ 300
                     </p>
-                    <p className="text-[9.5px] sm:text-[10.5px] font-bold text-[#008F63] truncate">
+                    <p className="text-[10.5px] sm:text-[10.5px] font-bold text-[#008F63] whitespace-nowrap">
                       Valle Sagrado · 2 cupos
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-1.5 text-center">
-                  <span className="py-1.5 px-1 rounded-lg bg-[#EEF2FF] text-[#4648E5] text-[10px] sm:text-[11px] font-extrabold tabular-nums">
+                  <span className="py-1.5 px-1 rounded-lg bg-[#EEF2FF] text-[#4648E5] text-[10.5px] sm:text-[11px] font-extrabold tabular-nums whitespace-nowrap">
                     Cupos: 2 → 0
                   </span>
-                  <span className="py-1.5 px-1 rounded-lg bg-[#14172B] text-[#6EE7B7] text-[10px] sm:text-[11px] font-extrabold">
+                  <span className="py-1.5 px-1 rounded-lg bg-[#14172B] text-[#6EE7B7] text-[10.5px] sm:text-[11px] font-extrabold whitespace-nowrap">
                     0% sobreventa
                   </span>
                 </div>
@@ -796,6 +796,22 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
             </motion.div>
           )}
         </AnimatePresence>
+
+        {!playing && (
+          <div className="absolute inset-0 flex items-center justify-center sm:items-end sm:pb-3 bg-[#14172B]/15 sm:bg-transparent pointer-events-none">
+            <button
+              type="button"
+              onClick={() => {
+                setPlaying(true);
+                setTick((t) => t + 1);
+              }}
+              className="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#4648E5] hover:bg-[#3739C8] text-white text-[12.5px] font-bold shadow-[0_10px_24px_rgba(20,23,43,0.35)] border border-white/25 transition-transform hover:scale-105 cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Reproducir historia</span>
+            </button>
+          </div>
+        )}
       </motion.div>
 
       {/* Bottom Caption + Quick Status Pills */}

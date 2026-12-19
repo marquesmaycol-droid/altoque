@@ -104,7 +104,9 @@ export const PortalTours: React.FC = () => {
       {/* Top Breadcrumb + Actions matching Image 6 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-[18px] sm:text-[20px] font-medium text-[#5B6073]">Tours</span>
+          <h1 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-[-0.02em] text-[#14172B]">
+            Tours
+          </h1>
           <span className="text-[#8A8E9E]">/</span>
           <select
             value={tour.id}
@@ -186,19 +188,10 @@ export const PortalTours: React.FC = () => {
 
           {activeTab === 'Itinerario' && (
             <div className="space-y-4">
-              {/* Soft Indigo AI PDF Banner */}
-              <div className="rounded-2xl bg-[#EEF2FF] border border-[#D8DFFA] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-[13.5px] font-medium text-[#1E2448]">
-                  <Sparkles className="w-4 h-4 text-[#4648E5] shrink-0" />
-                  <span>Sube tu PDF o pega tu itinerario y lo ordenamos por horarios</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-3.5 py-1.5 rounded-xl bg-white border border-[#D8DFFA] text-[12.5px] font-semibold text-[#14172B] hover:border-[#4648E5] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Subir archivo
-                </button>
+              {/* Soft Indigo AI PDF Tip */}
+              <div className="rounded-2xl bg-[#EEF2FF] border border-[#D8DFFA] px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-medium text-[#1E2448]">
+                <Sparkles className="w-4 h-4 text-[#4648E5] shrink-0" />
+                <span>Arrastra o reordena las paradas; arriba puedes importar un PDF con IA.</span>
               </div>
 
               {/* Timeline Cards */}
@@ -442,7 +435,7 @@ export const PortalTours: React.FC = () => {
                   />
                   <div className="min-w-0">
                     <p className="text-[11.5px] font-bold text-[#14172B] truncate">
-                      Agencia Carmen · Altoque AI
+                      {state.agency.razonSocial} · Altoque AI
                     </p>
                     <p className="text-[10px] text-[#008F63] font-medium">● en línea</p>
                   </div>

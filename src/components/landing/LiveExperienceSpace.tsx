@@ -184,7 +184,7 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
                 ) : (
                   <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
                 )}
-                <span className="hidden sm:inline">{playing ? 'Pausar' : 'Play'}</span>
+                <span className="hidden sm:inline">{playing ? 'Pausar' : 'Reproducir'}</span>
               </button>
               <button
                 type="button"

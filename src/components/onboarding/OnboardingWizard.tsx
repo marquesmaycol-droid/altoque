@@ -33,20 +33,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
   const { agency } = state;
 
   const [step, setStep] = useState<number>(1);
+  const [maxUnlockedStep, setMaxUnlockedStep] = useState<number>(1);
   const [showHelp, setShowHelp] = useState(false);
 
-  // Step 1 form state
-  const [razonSocial, setRazonSocial] = useState(agency.razonSocial);
-  const [ruc, setRuc] = useState(agency.ruc);
-  const [propietaria, setPropietaria] = useState(agency.propietaria);
-  const [dni, setDni] = useState(agency.dni);
-  const [whatsapp, setWhatsapp] = useState(agency.whatsapp);
+  const isDemoSeed = agency.razonSocial === 'Carmen Tours Cusco' && !agency.contractAccepted;
+  // Step 1 form state (clean inputs for new agencies, with optional 1-click demo fill)
+  const [razonSocial, setRazonSocial] = useState(isDemoSeed ? '' : agency.razonSocial);
+  const [ruc, setRuc] = useState(isDemoSeed ? '' : agency.ruc);
+  const [propietaria, setPropietaria] = useState(isDemoSeed ? '' : agency.propietaria);
+  const [dni, setDni] = useState(isDemoSeed ? '' : agency.dni);
+  const [whatsapp, setWhatsapp] = useState(isDemoSeed ? '' : agency.whatsapp);
   const [step1Error, setStep1Error] = useState('');
 
-  // Step 3 signature state
-  const [accepted, setAccepted] = useState(agency.contractAccepted);
+  // Step 3 signature state — require explicit acceptance during registration
+  const [accepted, setAccepted] = useState(false);
   const [sigMode, setSigMode] = useState<'type' | 'draw'>('type');
-  const [sigText, setSigText] = useState(agency.signatureText || agency.propietaria);
+  const [sigText, setSigText] = useState('');
   const [hasDrawn, setHasDrawn] = useState(false);
   const [step3Error, setStep3Error] = useState('');
 
@@ -56,7 +58,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
 
   // Step 4 WhatsApp connection
   const [connecting, setConnecting] = useState(false);
-  const [connected, setConnected] = useState(agency.whatsappConnected);
+  const [connected, setConnected] = useState(false);
 
   const initials = (razonSocial || 'CT')
     .split(' ')
@@ -119,20 +121,51 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
       setStep1Error('El RUC debe tener exactamente 11 dígitos numéricos.');
       return;
     }
+    if (!propietaria.trim()) {
+      setStep1Error('Ingresa el nombre del representante legal.');
+      return;
+    }
     if (!/^\d{8}$/.test(dni.trim())) {
       setStep1Error('El DNI debe tener 8 dígitos numéricos.');
+      return;
+    }
+    if (!whatsapp.trim()) {
+      setStep1Error('Ingresa el número de WhatsApp de tu agencia.');
       return;
     }
     setStep1Error('');
     updateAgency({
       razonSocial: razonSocial.trim(),
       ruc: ruc.trim(),
-      propietaria: propietaria.trim() || 'Carmen Rojas',
+      propietaria: propietaria.trim(),
       dni: dni.trim(),
       whatsapp: whatsapp.trim(),
     });
-    if (!sigText) setSigText(propietaria.trim() || 'Carmen Rojas');
+    if (!sigText) setSigText(propietaria.trim());
+    setMaxUnlockedStep((prev) => Math.max(prev, 2));
     setStep(2);
+  };
+
+  const handleFillDemo = () => {
+    setRazonSocial('Andes Explorer SAC');
+    setRuc('20609876543');
+    setPropietaria('Mateo Quispe');
+    setDni('45123456');
+    setWhatsapp('+51 984 555 210');
+    setStep1Error('');
+  };
+
+  const handleSaveAndExit = () => {
+    if (razonSocial.trim()) {
+      updateAgency({
+        razonSocial: razonSocial.trim(),
+        ruc: ruc.trim() || agency.ruc,
+        propietaria: propietaria.trim() || agency.propietaria,
+        dni: dni.trim() || agency.dni,
+        whatsapp: whatsapp.trim() || agency.whatsapp,
+      });
+    }
+    onNavigate('/');
   };
 
   const handleStep3Submit = () => {
@@ -155,6 +188,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
       signatureDataUrl:
         sigMode === 'draw' && canvasRef.current ? canvasRef.current.toDataURL() : undefined,
     });
+    setMaxUnlockedStep((prev) => Math.max(prev, 4));
     setStep(4);
   };
 
@@ -195,7 +229,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => onNavigate('/')}
+              onClick={handleSaveAndExit}
               className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl border border-[#EAE8E3] bg-white hover:bg-[#FAF9F6] text-[12.5px] sm:text-[13px] font-semibold text-[#14172B] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Folder className="w-3.5 h-3.5 text-[#5B6073]" />
@@ -233,9 +267,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
         <div className="bg-[#EEF2FF] border-b border-[#D7DDFB] px-4 py-3">
           <div className="max-w-[1000px] mx-auto flex items-center justify-between gap-4 text-[13.5px] text-[#1E2448]">
             <p>
-              <strong>Soporte piloto Cusco:</strong> Escríbenos directo al WhatsApp{' '}
+              <strong>Soporte altoque:</strong> Escríbenos directo al WhatsApp{' '}
               <span className="font-semibold tabular-nums">+51 993 414 912</span> o a{' '}
-              <span className="font-semibold">huertosamir@gmail.com</span>.
+              <span className="font-semibold">hola@altoque.pe</span>.
             </p>
             <button
               type="button"
@@ -252,24 +286,30 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
       {/* Main Content */}
       <main className="flex-1 px-4 sm:px-8 py-10 sm:py-14">
         <div className="max-w-[1000px] mx-auto">
-          {/* Quick step switcher for seamless navigation */}
+          {/* Step switcher: allow revisiting unlocked steps without bypassing contract */}
           <div className="flex items-center gap-2 mb-6 overflow-x-auto no-scrollbar sm:flex-wrap pb-1 sm:pb-0">
-            {[1, 2, 3, 4].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStep(s)}
-                className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer tabular-nums whitespace-nowrap shrink-0 ${
-                  step === s
-                    ? 'bg-[#14172B] text-white'
-                    : s < step
-                    ? 'bg-[#ECFDF5] text-[#008F63] border border-[#A7F3D0]'
-                    : 'bg-white border border-[#EAE8E3] text-[#5B6073] hover:text-[#14172B]'
-                }`}
-              >
-                {s}. {STEP_LABELS[s]}
-              </button>
-            ))}
+            {[1, 2, 3, 4].map((s) => {
+              const unlocked = s <= maxUnlockedStep;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  disabled={!unlocked}
+                  onClick={() => unlocked && setStep(s)}
+                  className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors tabular-nums whitespace-nowrap shrink-0 ${
+                    step === s
+                      ? 'bg-[#14172B] text-white cursor-pointer'
+                      : s < step
+                      ? 'bg-[#ECFDF5] text-[#008F63] border border-[#A7F3D0] cursor-pointer'
+                      : unlocked
+                      ? 'bg-white border border-[#EAE8E3] text-[#5B6073] hover:text-[#14172B] cursor-pointer'
+                      : 'bg-[#F5F4F0] border border-[#EAE8E3] text-[#9CA0B0] cursor-not-allowed'
+                  }`}
+                >
+                  {s}. {STEP_LABELS[s]}
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -277,13 +317,22 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
             <div className="lg:col-span-7">
               {step === 1 && (
                 <form onSubmit={handleStep1Next} className="space-y-5">
-                  <div>
-                    <h1 className="font-display font-extrabold text-[28px] sm:text-[32px] tracking-[-0.02em] text-[#14172B]">
-                      Datos de tu agencia en Cusco.
-                    </h1>
-                    <p className="text-[15px] text-[#5B6073] mt-1">
-                      Validamos tu RUC para generar el contrato de confidencialidad Ley 29733.
-                    </p>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h1 className="font-display font-extrabold text-[28px] sm:text-[32px] tracking-[-0.02em] text-[#14172B]">
+                        Datos de tu agencia.
+                      </h1>
+                      <p className="text-[15px] text-[#5B6073] mt-1">
+                        Validamos tu RUC para generar el contrato de confidencialidad Ley 29733.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleFillDemo}
+                      className="text-[12.5px] font-semibold text-[#4648E5] hover:underline cursor-pointer py-1"
+                    >
+                      Rellenar datos demo
+                    </button>
                   </div>
 
                   <div className="bg-white border border-[#EAE8E3] rounded-2xl p-6 space-y-4">
@@ -401,7 +450,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
                         </span>
                       </div>
                       <p className="text-[14px] text-[#5B6073]">
-                        S/ 0 al mes + 20% del beneficio neto del tour. Solo pagas cuando cierras una reserva.
+                        S/ 0 al mes + 20% por reserva cerrada. Solo pagas cuando cierras una venta.
                       </p>
                     </button>
 
@@ -423,7 +472,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
                         </span>
                       </div>
                       <p className="text-[14px] text-[#5B6073]">
-                        S/ 199 al mes + 5% del beneficio del tour. Pausable a S/ 0 en temporada baja.
+                        S/ 199 al mes + 5% por reserva cerrada. Pausable a S/ 0 en temporada baja.
                       </p>
                     </button>
                   </div>
@@ -439,7 +488,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
                     </button>
                     <button
                       type="button"
-                      onClick={() => setStep(3)}
+                      onClick={() => {
+                        setMaxUnlockedStep((prev) => Math.max(prev, 3));
+                        setStep(3);
+                      }}
                       className="flex-1 inline-flex items-center justify-center gap-2 bg-[#4648E5] hover:bg-[#3739C8] text-white font-semibold text-[15px] py-3.5 px-6 rounded-xl shadow-[0_8px_20px_rgba(70,72,229,0.25)] transition-all cursor-pointer"
                     >
                       <span>Revisar contrato y confidencialidad</span>
@@ -624,7 +676,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
                       Conecta tu WhatsApp Business.
                     </h1>
                     <p className="text-[15px] text-[#5B6073] mt-1">
-                      Escanea el QR con el teléfono de {razonSocial} para activar el motor 85 / 15 en tu número {whatsapp}.
+                      Escanea el QR con el teléfono de {razonSocial || 'tu agencia'} para activar respuestas automáticas en tu número {whatsapp || 'WhatsApp'}.
                     </p>
                   </div>
 
@@ -721,13 +773,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onNavigate }
                       <MessageCircle className="w-3.5 h-3.5" />
                     </div>
                     <span className="text-[13.5px] font-semibold text-[#14172B]">
-                      {step < 4 ? 'Conectar tu número' : 'Abrir portal Hoy'}
+                      {step === 1
+                        ? 'Elige tu plan'
+                        : step === 2
+                        ? 'Contrato y confidencialidad'
+                        : step === 3
+                        ? 'Conectar tu número'
+                        : 'Abrir portal Hoy'}
                     </span>
                   </div>
                 </div>
 
                 <p className="text-[12px] text-[#6B7083] mt-4">
-                  Aprobado para Cusco, PE • Piloto 2026
+                  Protección Ley 29733 · Activación inmediata
                 </p>
               </div>
             </aside>

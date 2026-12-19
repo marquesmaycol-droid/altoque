@@ -3,9 +3,30 @@ import { Check, MessageCircle, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useAltoque } from '../../store/altoqueStore';
 
 export const PortalCuenta: React.FC = () => {
-  const { state, setPlan, setSeasonMode, resetDemoState } = useAltoque();
+  const { state, updateAgency, setPlan, setSeasonMode, resetDemoState } = useAltoque();
   const { agency } = state;
   const [resetDone, setResetDone] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [razonSocial, setRazonSocial] = useState(agency.razonSocial);
+  const [propietaria, setPropietaria] = useState(agency.propietaria);
+  const [whatsapp, setWhatsapp] = useState(agency.whatsapp);
+
+  const initials = (agency.razonSocial || 'AT')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateAgency({
+      razonSocial: razonSocial.trim() || agency.razonSocial,
+      propietaria: propietaria.trim() || agency.propietaria,
+      whatsapp: whatsapp.trim() || agency.whatsapp,
+    });
+    setEditingProfile(false);
+  };
 
   const handleReset = () => {
     resetDemoState();
@@ -28,8 +49,8 @@ export const PortalCuenta: React.FC = () => {
       <div className="bg-white border border-[#EAE8E3] rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-full bg-[#4648E5] text-white font-display font-bold text-[16px] flex items-center justify-center">
-              CT
+            <div className="w-12 h-12 rounded-full bg-[#4648E5] text-white font-display font-bold text-[16px] flex items-center justify-center shrink-0">
+              {initials}
             </div>
             <div>
               <h2 className="font-display font-bold text-[18px] text-[#14172B]">
@@ -41,11 +62,59 @@ export const PortalCuenta: React.FC = () => {
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#008F63] text-[12.5px] font-semibold">
-            <MessageCircle className="w-3.5 h-3.5" />
-            WhatsApp conectado ({agency.whatsapp})
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#008F63] text-[12.5px] font-semibold">
+              <MessageCircle className="w-3.5 h-3.5" />
+              WhatsApp conectado ({agency.whatsapp})
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setRazonSocial(agency.razonSocial);
+                setPropietaria(agency.propietaria);
+                setWhatsapp(agency.whatsapp);
+                setEditingProfile((v) => !v);
+              }}
+              className="px-3 py-1.5 rounded-full border border-[#EAE8E3] bg-[#FAF9F6] hover:bg-white text-[12.5px] font-semibold text-[#14172B] cursor-pointer"
+            >
+              {editingProfile ? 'Cancelar' : 'Editar datos'}
+            </button>
+          </div>
         </div>
+
+        {editingProfile && (
+          <form onSubmit={handleSaveProfile} className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#F1EFEA]">
+            <input
+              type="text"
+              value={razonSocial}
+              onChange={(e) => setRazonSocial(e.target.value)}
+              placeholder="Razón social"
+              className="px-3 py-2 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] text-[13.5px]"
+            />
+            <input
+              type="text"
+              value={propietaria}
+              onChange={(e) => setPropietaria(e.target.value)}
+              placeholder="Representante"
+              className="px-3 py-2 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] text-[13.5px]"
+            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                placeholder="WhatsApp"
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#EAE8E3] bg-[#FAF9F6] text-[13.5px]"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-[#4648E5] text-white text-[13px] font-semibold cursor-pointer shrink-0"
+              >
+                Guardar
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className="pt-3 border-t border-[#F1EFEA] flex items-center gap-2 text-[13px] text-[#008F63] font-medium">
           <ShieldCheck className="w-4 h-4" />
@@ -101,7 +170,7 @@ export const PortalCuenta: React.FC = () => {
               </span>
               {agency.plan === 'simbiotico' && <Check className="w-4 h-4 text-[#4648E5]" />}
             </div>
-            <p className="text-[13.5px] text-[#5B6073]">S/ 0 fijo + 20% del beneficio del tour</p>
+            <p className="text-[13.5px] text-[#5B6073]">S/ 0 / mes + 20% por reserva cerrada</p>
           </button>
 
           <button
@@ -120,7 +189,7 @@ export const PortalCuenta: React.FC = () => {
               {agency.plan === 'escala_mixto' && <Check className="w-4 h-4 text-[#4648E5]" />}
             </div>
             <p className="text-[13.5px] text-[#5B6073]">
-              {agency.seasonMode === 'baja' ? 'Pausado S/ 0 / mes' : 'S/ 199 / mes'} + 5% del beneficio
+              {agency.seasonMode === 'baja' ? 'Pausado S/ 0 / mes' : 'S/ 199 / mes'} + 5% por reserva cerrada
             </p>
           </button>
         </div>

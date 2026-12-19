@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Search } from 'lucide-react';
+import { Download, Search, X } from 'lucide-react';
 import { useAltoque } from '../../store/altoqueStore';
+import { BookingItem } from '../../types/altoque';
 
 export const PortalReservas: React.FC = () => {
   const { state, toggleBookingStatus } = useAltoque();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'Todas' | 'Confirmadas' | 'Por pagar'>('Todas');
+  const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
 
   const rows = useMemo(() => {
     return state.bookings.filter((b) => {
@@ -107,7 +109,8 @@ export const PortalReservas: React.FC = () => {
           {rows.map((b) => (
             <div
               key={b.id}
-              className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[#FAF9F6]/70"
+              onClick={() => setSelectedBooking(b)}
+              className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[#FAF9F6]/70 cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
                 <img
@@ -132,7 +135,11 @@ export const PortalReservas: React.FC = () => {
               <div className="flex items-center gap-3 shrink-0">
                 <button
                   type="button"
-                  onClick={() => toggleBookingStatus(b.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleBookingStatus(b.id);
+                  }}
+                  title="Cambiar estado de reserva"
                   className={`px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                     b.status === 'Confirmada'
                       ? 'bg-[#ECFDF5] text-[#008F63] hover:bg-[#D1FAE5]'
@@ -149,6 +156,70 @@ export const PortalReservas: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {selectedBooking && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Detalle de reserva ${selectedBooking.id}`}
+          className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setSelectedBooking(null)}
+        >
+          <div
+            className="bg-white border border-[#EAE8E3] rounded-3xl max-w-[420px] w-full p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-bold text-[#4648E5] tabular-nums">
+                Reserva {selectedBooking.id}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedBooking(null)}
+                aria-label="Cerrar detalle"
+                className="p-1 rounded-lg hover:bg-[#FAF9F6] text-[#5B6073] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex items-center gap-3">
+              <img
+                src={selectedBooking.avatar}
+                alt={selectedBooking.customerName}
+                className="w-12 h-12 rounded-full object-cover border border-[#EAE8E3]"
+              />
+              <div>
+                <p className="font-display font-bold text-[16px] text-[#14172B]">
+                  {selectedBooking.customerName}
+                </p>
+                <p className="text-[13px] text-[#5B6073] tabular-nums">{selectedBooking.phone}</p>
+              </div>
+            </div>
+            <div className="rounded-2xl bg-[#FAF9F6] border border-[#EAE8E3] p-4 space-y-1.5 text-[13.5px]">
+              <p>
+                <strong>Tour:</strong> {selectedBooking.tourName}
+              </p>
+              <p className="tabular-nums">
+                <strong>Pasajeros:</strong> {selectedBooking.pax} pax · {selectedBooking.dateLabel}
+              </p>
+              <p className="tabular-nums">
+                <strong>Monto público:</strong> S/ {selectedBooking.amount}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                toggleBookingStatus(selectedBooking.id);
+                setSelectedBooking(null);
+              }}
+              className="w-full py-3 rounded-xl bg-[#4648E5] hover:bg-[#3739C8] text-white font-semibold text-[14px] cursor-pointer"
+            >
+              Marcar como{' '}
+              {selectedBooking.status === 'Confirmada' ? 'Por pagar' : 'Confirmada'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

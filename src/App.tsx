@@ -3,20 +3,14 @@ import { AltoqueProvider } from './store/altoqueStore';
 import { LandingNavbar, TopSpaceId } from './components/landing/LandingNavbar';
 import { HeroSection } from './components/landing/HeroSection';
 import { HowItWorksSection } from './components/landing/HowItWorksSection';
+import { SocialProofSection } from './components/landing/SocialProofSection';
+import { LiveExperienceSpace } from './components/landing/LiveExperienceSpace';
+import { PlansSection } from './components/landing/PlansSection';
+import { TrustFaqSection } from './components/landing/TrustFaqFooter';
 import { LandingFooter } from './components/landing/LandingFooter';
+import { ScrollToTopButton } from './components/landing/ScrollToTopButton';
 import { PortalTab } from './types/altoque';
 
-const LiveExperienceSpace = lazy(() =>
-  import('./components/landing/LiveExperienceSpace').then((m) => ({
-    default: m.LiveExperienceSpace,
-  })),
-);
-const PlansSection = lazy(() =>
-  import('./components/landing/PlansSection').then((m) => ({ default: m.PlansSection })),
-);
-const TrustFaqSection = lazy(() =>
-  import('./components/landing/TrustFaqFooter').then((m) => ({ default: m.TrustFaqSection })),
-);
 const OnboardingWizard = lazy(() =>
   import('./components/onboarding/OnboardingWizard').then((m) => ({
     default: m.OnboardingWizard,
@@ -98,7 +92,7 @@ function ViewFallback() {
 const TITLES: Record<TopSpaceId | 'registro' | 'app', string> = {
   inicio: 'altoque — Ventas al instante para agencias de turismo',
   demo: 'Simulador WhatsApp · altoque',
-  portal: 'Portal de agencia · altoque',
+  portal: 'Demo · Portal de agencia · altoque',
   planes: 'Planes y respaldo · altoque',
   registro: 'Activar mi agencia · altoque',
   app: 'Portal de agencia · altoque',
@@ -130,11 +124,23 @@ function AppRouter() {
   }, [route]);
 
   const navigate = (path: string) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
+    const [cleanPath, hash] = path.split('#');
+    const targetPath = cleanPath || '/';
+    const samePath = window.location.pathname === targetPath;
+
+    if (!samePath) {
+      window.history.pushState({}, '', targetPath);
     }
-    setRoute(parseRoute(path));
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    setRoute(parseRoute(targetPath));
+
+    if (hash) {
+      setTimeout(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: samePath ? 'smooth' : 'auto' });
   };
 
   const handleSelectPortalTab = (tab: PortalTab) => {
@@ -169,6 +175,7 @@ function AppRouter() {
           <>
             <HeroSection onNavigate={navigate} onScrollToDemo={() => navigate('/demo')} />
             <HowItWorksSection />
+            <SocialProofSection onNavigate={navigate} />
           </>
         );
       case 'demo':
@@ -195,6 +202,7 @@ function AppRouter() {
         </Suspense>
       </main>
       <LandingFooter onNavigate={navigate} />
+      <ScrollToTopButton />
     </div>
   );
 }

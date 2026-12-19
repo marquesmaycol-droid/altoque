@@ -14,15 +14,18 @@ export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
 
   return (
     <section id="planes" className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8 scroll-mt-24">
-      <div className="max-w-[820px] mx-auto">
-        <div className="text-center mb-8">
-          <h2 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.12] tracking-[-0.025em] text-[#14172B]">
-            Planes
-          </h2>
+      <div className="max-w-[920px] mx-auto">
+        <div className="text-center mb-8 max-w-[560px] mx-auto space-y-2.5">
+          <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-[1.12] tracking-[-0.025em] text-[#14172B]">
+            Planes simples para crecer sin riesgo
+          </h1>
+          <p className="text-[15.5px] sm:text-[17px] leading-[1.5] text-[#5B6073]">
+            Empieza sin pago fijo y cambia de plan cuando aumente tu volumen de reservas.
+          </p>
         </div>
 
-        {/* 2 Compact Visual Plan Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* 2 Plan Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           <button
             type="button"
             onClick={() => setPlan('simbiotico')}
@@ -59,14 +62,24 @@ export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
               + 20% por reserva cerrada
             </p>
 
-            <div className="flex flex-wrap gap-2 text-[12.5px] font-medium text-[#2F3347]">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#EAE8E3]">
-                <Check className="w-3.5 h-3.5 text-[#008F63]" /> Sin pago fijo
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#EAE8E3]">
-                <Check className="w-3.5 h-3.5 text-[#008F63]" /> WhatsApp 24/7
-              </span>
-            </div>
+            <ul className="space-y-2 text-[13.5px] font-medium text-[#2F3347] pt-3 border-t border-[#F1EFEA]">
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Sin pago fijo mensual</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Atención automática por WhatsApp 24/7</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Neto oculto y control real de cupos</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Cancela o pausa cuando quieras</span>
+              </li>
+            </ul>
           </button>
 
           <button
@@ -105,14 +118,24 @@ export const PlansSection: React.FC<PlansSectionProps> = ({ onNavigate }) => {
               + 5% por reserva cerrada
             </p>
 
-            <div className="flex flex-wrap gap-2 text-[12.5px] font-medium text-[#2F3347]">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#EAE8E3]">
-                <Check className="w-3.5 h-3.5 text-[#008F63]" /> Menor comisión
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#EAE8E3]">
-                <Check className="w-3.5 h-3.5 text-[#008F63]" /> Pausable en baja
-              </span>
-            </div>
+            <ul className="space-y-2 text-[13.5px] font-medium text-[#2F3347] pt-3 border-t border-[#F1EFEA]">
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Comisión 4× menor por cada reserva</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Todo lo incluido en el plan Simbiótico</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Pausable en temporada baja sin penalidad</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#008F63] shrink-0" />
+                <span>Soporte prioritario por WhatsApp</span>
+              </li>
+            </ul>
           </button>
         </div>
 

@@ -87,7 +87,7 @@ export const PortalShell: React.FC<PortalShellProps> = ({
       <aside className="hidden md:flex flex-col justify-between w-[224px] shrink-0 bg-white border-r border-[#EAE8E3] p-4">
         <div className="space-y-5">
           <div className="px-1 pt-1">
-            <BrandLogo size="sm" onClick={onNavigateHome} />
+            <BrandLogo size="sm" compact onClick={onNavigateHome} />
           </div>
 
           <div className="rounded-xl bg-[#FAF9F6] border border-[#EAE8E3] px-3 py-2 flex items-center gap-2">
@@ -224,7 +224,7 @@ export const PortalShell: React.FC<PortalShellProps> = ({
           )}
         </div>
 
-        <main className={`flex-1 p-4 sm:p-6 lg:p-8 ${!embedded ? 'pb-24 md:pb-8' : ''}`}>
+        <main className={`flex-1 p-4 sm:p-6 lg:p-8 ${!embedded ? 'pb-28 md:pb-8' : ''}`}>
           {renderContent()}
         </main>
       </div>

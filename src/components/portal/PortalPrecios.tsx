@@ -107,7 +107,7 @@ export const PortalPrecios: React.FC = () => {
 
       {/* Category Tabs + Nueva regla */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE8E3]">
-        <div className="flex items-center gap-6 overflow-x-auto">
+        <div className="w-full sm:w-auto flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar pr-2">
           {(['Tarifa general', 'Nacional / Extranjero', 'Privado', 'Temporada'] as TariffCategory[]).map(
             (tab) => {
               const active = activeTab === tab;
@@ -163,7 +163,151 @@ export const PortalPrecios: React.FC = () => {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden divide-y divide-[#F1EFEA]">
+          {activeTab === 'Tarifa general'
+            ? state.tours.map((t) => {
+                const visible = isRowVisible(t.id);
+                const { altoqueFee, agencyGain } = calculateMargin(
+                  t.pvp,
+                  t.netCost,
+                  state.agency.plan
+                );
+                const netPct = Math.round((t.netCost / t.pvp) * 100);
+                const gainPct = Math.round((agencyGain / t.pvp) * 100);
+                const feePct = Math.max(3, 100 - netPct - gainPct);
+
+                return (
+                  <div key={t.id} className="p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={t.image}
+                          alt={t.name}
+                          referrerPolicy="no-referrer"
+                          className="w-10 h-10 rounded-full object-cover border border-[#EAE8E3] shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-display font-bold text-[14.5px] text-[#14172B] truncate">
+                            {t.name}
+                          </p>
+                          <p className="text-[12px] text-[#5B6073] truncate">{t.subtitle}</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(t)}
+                        aria-label={`Editar tarifas de ${t.name}`}
+                        className="w-9 h-9 rounded-full bg-[#FAF9F6] border border-[#EAE8E3] flex items-center justify-center text-[#5B6073] hover:text-[#4648E5] shrink-0 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[12.5px]">
+                      <div className="rounded-xl bg-[#FAF9F6] px-3 py-2">
+                        <p className="text-[#6B7083] text-[11px]">PVP público</p>
+                        <p className="font-bold text-[#14172B] tabular-nums">
+                          S/ {t.pvp.toLocaleString('es-PE')}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-[#ECFDF5] px-3 py-2">
+                        <p className="text-[#008F63] text-[11px]">Tu ganancia</p>
+                        <p className="font-bold text-[#008F63] tabular-nums">
+                          S/ {agencyGain.toLocaleString('es-PE')}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-[#FAF9F6] px-3 py-2 flex items-center justify-between gap-1">
+                        <div>
+                          <p className="text-[#6B7083] text-[11px]">Costo neto</p>
+                          <p className="font-semibold text-[#14172B] tabular-nums">
+                            {visible ? `S/ ${t.netCost.toLocaleString('es-PE')}` : '••••'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleReveal(t.id)}
+                          aria-label={`Mostrar u ocultar costo neto de ${t.name}`}
+                          className="p-1.5 text-[#6B7083] hover:text-[#14172B] cursor-pointer"
+                        >
+                          {visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      <div className="rounded-xl bg-[#FAF9F6] px-3 py-2">
+                        <p className="text-[#6B7083] text-[11px]">Piso mínimo</p>
+                        <p className="font-semibold text-[#14172B] tabular-nums">
+                          {visible ? `S/ ${t.floorPrice.toLocaleString('es-PE')}` : '••••'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 ${
+                        visible ? 'opacity-100' : 'opacity-65'
+                      }`}
+                      title={`Costo S/ ${t.netCost} · Tu ganancia S/ ${agencyGain} · Altoque S/ ${altoqueFee}`}
+                    >
+                      <div className="h-full bg-[#94A3B8] rounded-l-full" style={{ width: `${netPct}%` }} />
+                      <div className="h-full bg-[#10B981]" style={{ width: `${gainPct}%` }} />
+                      <div className="h-full bg-[#4648E5] rounded-r-full" style={{ width: `${feePct}%` }} />
+                    </div>
+                  </div>
+                );
+              })
+            : rulesForTab.map((rule) => {
+                const visible = isRowVisible(rule.id);
+                const { agencyGain } = calculateMargin(rule.pvp, rule.netCost, state.agency.plan);
+                return (
+                  <div key={rule.id} className="p-4 space-y-2.5">
+                    <div>
+                      <p className="font-display font-bold text-[14.5px] text-[#14172B]">
+                        {rule.label}
+                      </p>
+                      <p className="text-[12px] text-[#5B6073]">{rule.tourName}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[12.5px]">
+                      <div className="rounded-xl bg-[#FAF9F6] px-3 py-2">
+                        <p className="text-[#6B7083] text-[11px]">PVP público</p>
+                        <p className="font-bold text-[#14172B] tabular-nums">
+                          S/ {rule.pvp.toLocaleString('es-PE')}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-[#ECFDF5] px-3 py-2">
+                        <p className="text-[#008F63] text-[11px]">Tu ganancia</p>
+                        <p className="font-bold text-[#008F63] tabular-nums">
+                          S/ {agencyGain.toLocaleString('es-PE')}
+                        </p>
+                      </div>
+                      <div className="rounded-xl bg-[#FAF9F6] px-3 py-2 flex items-center justify-between gap-1">
+                        <div>
+                          <p className="text-[#6B7083] text-[11px]">Costo neto</p>
+                          <p className="font-semibold text-[#14172B] tabular-nums">
+                            {visible ? `S/ ${rule.netCost.toLocaleString('es-PE')}` : '••••'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleReveal(rule.id)}
+                          aria-label={`Mostrar u ocultar costo neto de ${rule.label}`}
+                          className="p-1.5 text-[#6B7083] hover:text-[#14172B] cursor-pointer"
+                        >
+                          {visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      <div className="rounded-xl bg-[#FAF9F6] px-3 py-2">
+                        <p className="text-[#6B7083] text-[11px]">Piso mínimo</p>
+                        <p className="font-semibold text-[#14172B] tabular-nums">
+                          {visible ? `S/ ${rule.floorPrice}` : '••••'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           {activeTab === 'Tarifa general' ? (
             <table className="w-full text-left border-collapse min-w-[760px]">
               <thead>
@@ -331,6 +475,7 @@ export const PortalPrecios: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => toggleReveal(rule.id)}
+                            aria-label={`Mostrar u ocultar costo neto de ${rule.label}`}
                             className="p-1 text-[#6B7083] hover:text-[#14172B] cursor-pointer"
                           >
                             {visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}

@@ -26,6 +26,7 @@ export const PortalCupos: React.FC = () => {
   const [selectedDay, setSelectedDay] = useState<number>(18);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [savedToast, setSavedToast] = useState(false);
+  const [confirmApplyMonth, setConfirmApplyMonth] = useState(false);
 
   const selectedCapacity = state.calendarDec2026[selectedDay];
   const reserved = selectedCapacity
@@ -50,6 +51,7 @@ export const PortalCupos: React.FC = () => {
   const handleApplyMonth = () => {
     const targetSpots = selectedCapacity?.spots ?? 10;
     applyCapacityToMonth(targetSpots);
+    setConfirmApplyMonth(false);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 1800);
   };
@@ -81,7 +83,7 @@ export const PortalCupos: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleApplyMonth}
+            onClick={() => setConfirmApplyMonth(true)}
             className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl bg-white border border-[#EAE8E3] hover:border-[#4648E5]/50 text-[13.5px] font-semibold text-[#14172B] transition-colors cursor-pointer whitespace-nowrap"
           >
             Aplicar al mes
@@ -367,46 +369,48 @@ export const PortalCupos: React.FC = () => {
                 <span className={`w-2.5 h-2.5 rounded-full ${dotClass}`} />
               </div>
 
-              {day === 18 && !isBlocked ? (
-                <div className="mt-4 flex flex-col items-center">
-                  <div className="flex items-center gap-5">
+              {!isBlocked ? (
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => handleAdjustSpots(day, -1)}
-                      className="w-11 h-11 rounded-xl border border-[#EAE8E3] flex items-center justify-center text-[#14172B] cursor-pointer"
+                      aria-label={`Disminuir cupos del ${w} ${day} Dic`}
+                      className="w-10 h-10 rounded-xl border border-[#EAE8E3] flex items-center justify-center text-[#14172B] cursor-pointer touch-manipulation"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="font-display font-extrabold text-[32px] text-[#14172B] tabular-nums">
+                    <span className="font-display font-extrabold text-[24px] text-[#14172B] tabular-nums min-w-[2ch] text-center">
                       {cap.spots}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleAdjustSpots(day, 1)}
-                      className="w-11 h-11 rounded-xl border border-[#EAE8E3] flex items-center justify-center text-[#14172B] cursor-pointer"
+                      aria-label={`Aumentar cupos del ${w} ${day} Dic`}
+                      className="w-10 h-10 rounded-xl border border-[#EAE8E3] flex items-center justify-center text-[#14172B] cursor-pointer touch-manipulation"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-[12.5px] text-[#5B6073] mt-2">Últimos cupos</p>
+                  <button
+                    type="button"
+                    onClick={() => updateDayCapacity(day, { blocked: true })}
+                    className="text-[12.5px] font-semibold text-[#4648E5] cursor-pointer py-1.5 px-2"
+                  >
+                    Bloquear
+                  </button>
                 </div>
               ) : (
                 <div className="mt-2 flex items-center justify-between">
                   <p className="text-[13px] text-[#5B6073]">
-                    {isBlocked
-                      ? `Bloqueado · ${cap.blockReason || 'Lluvias'}`
-                      : cap.spots === 0
-                      ? 'Salida completa'
-                      : 'Salida confirmada'}
+                    Motivo: {cap.blockReason || 'Lluvias'}
                   </p>
                   <button
                     type="button"
-                    onClick={() =>
-                      updateDayCapacity(day, { blocked: !cap.blocked })
-                    }
-                    className="text-[12.5px] font-semibold text-[#4648E5] cursor-pointer"
+                    onClick={() => updateDayCapacity(day, { blocked: false })}
+                    className="text-[12.5px] font-semibold text-[#4648E5] cursor-pointer py-1.5 px-2"
                   >
-                    {isBlocked ? 'Desbloquear' : 'Bloquear'}
+                    Desbloquear
                   </button>
                 </div>
               )}
@@ -414,6 +418,46 @@ export const PortalCupos: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Confirmation Modal for Aplicar al mes */}
+      {confirmApplyMonth && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirmar aplicar cupos al mes"
+          className="fixed inset-0 z-50 bg-[#14172B]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setConfirmApplyMonth(false)}
+        >
+          <div
+            className="w-full max-w-[400px] rounded-2xl bg-white border border-[#EAE8E3] p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-display font-bold text-[18px] text-[#14172B]">
+              ¿Aplicar {selectedCapacity?.spots ?? 10} cupos a todo el mes?
+            </h3>
+            <p className="text-[13.5px] text-[#5B6073] leading-relaxed">
+              Esta acción actualizará la disponibilidad de todos los días no bloqueados de Diciembre
+              2026 con <strong>{selectedCapacity?.spots ?? 10} cupos libres</strong>.
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmApplyMonth(false)}
+                className="px-4 py-2 rounded-xl border border-[#EAE8E3] text-[13.5px] font-semibold text-[#14172B] cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleApplyMonth}
+                className="px-4 py-2 rounded-xl bg-[#4648E5] hover:bg-[#3739C8] text-white text-[13.5px] font-semibold cursor-pointer"
+              >
+                Sí, aplicar al mes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

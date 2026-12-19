@@ -159,6 +159,16 @@ export const PortalHoy: React.FC<PortalHoyProps> = ({
             <span>Nuevo tour</span>
           </button>
         </div>
+
+        <div className="px-5 py-3 border-t border-[#F1EFEA] bg-[#FAF9F6]/60 flex justify-end">
+          <button
+            type="button"
+            onClick={() => onSelectTab('reservas')}
+            className="text-[13px] font-semibold text-[#4648E5] hover:text-[#3739C8] cursor-pointer"
+          >
+            Ver todas en Reservas →
+          </button>
+        </div>
       </div>
 
       {/* Greeting Row */}
@@ -259,6 +269,16 @@ export const PortalHoy: React.FC<PortalHoyProps> = ({
             />
           </svg>
         </div>
+
+        <div className="px-5 py-3 border-t border-[#F1EFEA] bg-[#FAF9F6]/60 flex justify-end">
+          <button
+            type="button"
+            onClick={() => onSelectTab('reservas')}
+            className="text-[13px] font-semibold text-[#4648E5] hover:text-[#3739C8] cursor-pointer"
+          >
+            Ver todas en Reservas →
+          </button>
+        </div>
       </div>
 
       {/* Últimas reservas cerradas */}
@@ -309,7 +329,10 @@ export const PortalHoy: React.FC<PortalHoyProps> = ({
               <button
                 key={b.id}
                 type="button"
-                onClick={() => setSelectedBooking(b)}
+                onClick={() => {
+                  setShowNotifs(false);
+                  setSelectedBooking(b);
+                }}
                 className="w-full text-left px-5 py-3.5 hover:bg-[#FAF9F6] transition-colors flex items-center justify-between gap-4 cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -345,6 +368,16 @@ export const PortalHoy: React.FC<PortalHoyProps> = ({
               </button>
             ))
           )}
+        </div>
+
+        <div className="px-5 py-3 border-t border-[#F1EFEA] bg-[#FAF9F6]/60 flex justify-end">
+          <button
+            type="button"
+            onClick={() => onSelectTab('reservas')}
+            className="text-[13px] font-semibold text-[#4648E5] hover:text-[#3739C8] cursor-pointer"
+          >
+            Ver todas en Reservas →
+          </button>
         </div>
       </div>
 

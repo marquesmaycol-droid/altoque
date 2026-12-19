@@ -8,15 +8,27 @@ interface TrustFaqFooterProps {
 const FAQS = [
   {
     q: '¿El turista ve mis costos netos?',
-    a: 'Nunca. Solo se muestra el precio de venta público.',
+    a: 'Nunca. Solo se muestra el precio de venta público; tus tarifas netas y pisos mínimos quedan protegidos en tu bóveda privada.',
   },
   {
-    q: '¿Cambio de número de WhatsApp?',
-    a: 'No. Conectas el mismo número que ya usas.',
+    q: '¿Tengo que cambiar de número de WhatsApp?',
+    a: 'No. Conectas el mismo WhatsApp Business que ya usas con tus clientes y anuncios.',
+  },
+  {
+    q: '¿Qué métodos de pago acepta para cerrar reservas?',
+    a: 'Acepta Yape, Plin, transferencia bancaria y enlaces de pago con tarjeta Visa o Mastercard sin intervención manual.',
+  },
+  {
+    q: '¿Cómo funciona la facturación y el cambio de plan?',
+    a: 'En el plan Simbiótico no hay pago fijo mensual. Puedes pasar a Escala Mixto o volver a pausar en un clic según tu temporada.',
   },
   {
     q: '¿Puedo pausar en temporada baja?',
-    a: 'Sí, en un clic y sin penalidades.',
+    a: 'Sí, en un clic desde tu portal en Cuenta y Plan, pasando a S/ 0/mes sin penalidades ni permanencia.',
+  },
+  {
+    q: '¿Cómo recibo soporte si tengo una duda o tour especial?',
+    a: 'Tienes soporte directo por WhatsApp (+51 993 414 912) y correo (hola@altoque.pe) todos los días.',
   },
 ];
 
