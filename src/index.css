@@ -164,6 +164,15 @@
   }
 }
 
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .anim-bubble {
   animation: bubbleSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -171,6 +180,13 @@
 .anim-draw {
   stroke-dasharray: 160;
   animation: drawLine 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-progress {
+  transform-origin: left center;
+  animation-name: progressFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -184,7 +200,8 @@
   .anim-sparkle,
   .anim-check,
   .anim-bubble,
-  .anim-draw {
+  .anim-draw,
+  .anim-progress {
     animation: none;
   }
 }
