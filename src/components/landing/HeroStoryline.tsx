@@ -1,5 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, Moon, Pause, Play, Sparkles, Sun, Ticket, Zap } from 'lucide-react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import {
+  Check,
+  Lock,
+  Moon,
+  Pause,
+  Play,
+  Sparkles,
+  Sun,
+  Ticket,
+  Zap,
+} from 'lucide-react';
 
 interface HeroStorylineProps {
   initialCupos: number;
@@ -36,12 +54,21 @@ const STORY_CHAPTERS = [
   },
 ];
 
-const CHAPTER_DURATION_MS = 3600;
+const CHAPTER_DURATION_MS = 3800;
 
 export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) => {
   const [chapter, setChapter] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [tick, setTick] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  // Subtle 3D tilt tracking on pointer hover
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 140, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 140, damping: 20 });
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-5, 5]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [4, -4]);
 
   useEffect(() => {
     if (!playing) return;
@@ -58,16 +85,37 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
     setTick((t) => t + 1);
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(x);
+    mouseY.set(y);
+  };
+
+  const handlePointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   const current = STORY_CHAPTERS[chapter] ?? STORY_CHAPTERS[0];
   const sold = chapter >= 2;
   const displayCupos = sold ? 0 : initialCupos;
 
   return (
-    <div className="rounded-[28px] bg-white border border-[#EAE8E3] shadow-[0_22px_56px_rgba(20,23,43,0.10)] overflow-hidden">
+    <div
+      className="rounded-[28px] bg-white border border-[#EAE8E3] shadow-[0_24px_60px_rgba(20,23,43,0.12)] overflow-hidden"
+      style={{ perspective: 1100 }}
+    >
       {/* Top Story Bar */}
       <div className="px-4 py-3 border-b border-[#EAE8E3] bg-[#FAF9F6] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span
+          <motion.span
+            key={`time-${current.isMorning ? 'am' : 'pm'}`}
+            initial={{ scale: 0.9, opacity: 0.6 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold shrink-0 ${
               current.isMorning
                 ? 'bg-[#FEF3C7] text-[#B45309]'
@@ -80,13 +128,13 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
               <Moon className="w-3.5 h-3.5 text-[#A5B4FC]" />
             )}
             <span className="tabular-nums">{current.time}</span>
-          </span>
+          </motion.span>
           <span className="text-[12px] font-bold text-[#4648E5] truncate">
             {current.badge}
           </span>
         </div>
 
-        {/* Chapter Dots + Play/Pause */}
+        {/* Chapter Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           {STORY_CHAPTERS.map((item, idx) => {
             const active = chapter === idx;
@@ -98,7 +146,7 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
                 aria-label={`Escena ${idx + 1}`}
                 className={`h-6 min-w-[24px] px-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer tabular-nums ${
                   active
-                    ? 'bg-[#4648E5] text-white shadow-xs'
+                    ? 'bg-[#4648E5] text-white shadow-xs scale-105'
                     : idx < chapter
                     ? 'bg-[#ECFDF5] text-[#008F63]'
                     : 'bg-white border border-[#EAE8E3] text-[#5B6073] hover:text-[#14172B]'
@@ -129,515 +177,641 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
         />
       </div>
 
-      {/* 2D Canva-Pro Illustrated Scene Stage */}
-      <div className="relative">
-        {!current.isMorning ? (
-          /* NIGHT SCENES (Chapters 0, 1, 2) */
-          <svg
-            viewBox="0 0 560 270"
-            className="w-full h-auto block select-none"
-            role="img"
-            aria-label={current.caption}
-          >
-            <defs>
-              <linearGradient id="nightSky" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#161A36" />
-                <stop offset="100%" stopColor="#262C5A" />
-              </linearGradient>
-              <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-
-            {/* Night Sky */}
-            <rect width="560" height="270" fill="url(#nightSky)" />
-            <ellipse cx="280" cy="250" rx="250" ry="30" fill="#10132A" opacity="0.55" />
-
-            {/* Crescent Moon & Twinkling Stars */}
-            <path
-              d="M58 34C50 37 46 46 49 54C52 62 61 66 69 63C61 62 56 55 57 47C57 41 59 37 58 34Z"
-              fill="#FDE68A"
-            />
-            <circle cx="132" cy="34" r="2.2" fill="#E0E7FF" className="anim-sparkle" />
-            <circle
-              cx="278"
-              cy="28"
-              r="2.5"
-              fill="#FEF08A"
-              className="anim-sparkle"
-              style={{ animationDelay: '0.5s' }}
-            />
-            <circle
-              cx="422"
-              cy="38"
-              r="2"
-              fill="#A5B4FC"
-              className="anim-sparkle"
-              style={{ animationDelay: '0.9s' }}
-            />
-            <circle
-              cx="516"
-              cy="56"
-              r="2.2"
-              fill="#FEF08A"
-              className="anim-sparkle"
-              style={{ animationDelay: '0.3s' }}
-            />
-
-            {/* Bedside Lamp Warm Glow */}
-            <circle cx="195" cy="170" r="36" fill="url(#lampGlow)" />
-
-            {/* === CHARACTER 1: CARMEN SLEEPING PEACEFULLY === */}
-            <g>
-              {/* Headboard & Bed */}
-              <rect x="24" y="138" width="12" height="92" rx="5" fill="#4338CA" />
-              <rect x="24" y="206" width="156" height="24" rx="7" fill="#312E81" />
-              <rect x="34" y="190" width="146" height="20" rx="6" fill="#E0E7FF" />
-              {/* Pillow */}
-              <rect x="36" y="166" width="44" height="24" rx="11" fill="#FFFFFF" />
-              {/* Carmen's Head & Hair */}
-              <circle cx="58" cy="162" r="17" fill="#1F2442" />
-              <circle cx="62" cy="164" r="14" fill="#F4C7A1" />
-              <path d="M48 158C52 149 66 148 73 156C66 154 55 155 48 158Z" fill="#1F2442" />
-              {/* Closed peaceful eye & smile */}
-              <path
-                d="M57 165Q61 168 65 165"
-                stroke="#1F2442"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M62 171Q65 173 68 171"
-                stroke="#C98A68"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              {/* Cozy Quilt Blanket */}
-              <path
-                d="M76 174C92 168 152 170 176 184V212H74V180C74 177 75 175 76 174Z"
-                fill="#5B5DF0"
-              />
-              <path d="M76 176H90V212H74V180Z" fill="#818CF8" />
-
-              {/* Nightstand + Lamp */}
-              <rect x="184" y="186" width="26" height="44" rx="5" fill="#3730A3" />
-              <rect x="193" y="172" width="6" height="14" fill="#C7D2FE" />
-              <path d="M184 172L190 156H202L208 172H184Z" fill="#FDE68A" />
-
-              {/* Floating Zzz */}
-              <text
-                x="78"
-                y="142"
-                fill="#A5B4FC"
-                fontSize="14"
-                fontWeight="800"
-                className="anim-zzz"
-              >
-                Z
-              </text>
-              <text
-                x="92"
-                y="128"
-                fill="#C7D2FE"
-                fontSize="11"
-                fontWeight="800"
-                className="anim-zzz"
-                style={{ animationDelay: '0.8s' }}
-              >
-                z
-              </text>
-              <text
-                x="104"
-                y="116"
-                fill="#E0E7FF"
-                fontSize="9"
-                fontWeight="800"
-                className="anim-zzz"
-                style={{ animationDelay: '1.5s' }}
-              >
-                z
-              </text>
-            </g>
-
-            {/* Label: Carmen */}
-            <rect x="44" y="236" width="116" height="22" rx="11" fill="#312E81" />
-            <text
-              x="102"
-              y="251"
-              textAnchor="middle"
-              fill="#E0E7FF"
-              fontSize="11"
-              fontWeight="700"
+      {/* 2.5D / 3D-Hybrid Interactive Stage */}
+      <motion.div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={
+          prefersReducedMotion
+            ? undefined
+            : {
+                rotateX,
+                rotateY,
+                transformStyle: 'preserve-3d',
+              }
+        }
+        className="relative overflow-hidden select-none"
+      >
+        <AnimatePresence mode="wait">
+          {!current.isMorning ? (
+            /* === NIGHT SCENES (2.5D Clay Characters + 3D Floating Cards) === */
+            <motion.div
+              key="night-stage"
+              initial={{ opacity: 0.25, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.25, scale: 0.985 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="relative"
             >
-              Carmen · durmiendo
-            </text>
+              <svg
+                viewBox="0 0 560 276"
+                className="w-full h-auto block"
+                role="img"
+                aria-label={current.caption}
+              >
+                <defs>
+                  {/* Atmospheric Night Gradients */}
+                  <linearGradient id="nightSky3D" x1="0" y1="0" x2="0.8" y2="1">
+                    <stop offset="0%" stopColor="#121633" />
+                    <stop offset="55%" stopColor="#1D234D" />
+                    <stop offset="100%" stopColor="#262C63" />
+                  </linearGradient>
+                  <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="#FEF08A" stopOpacity="0" />
+                  </radialGradient>
+                  <radialGradient id="lampHalo" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.6" />
+                    <stop offset="60%" stopColor="#F59E0B" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+                  </radialGradient>
 
-            {/* === CENTER BRIDGE & ALTOQUE BOT === */}
-            {/* Animated dashed connector */}
-            <path
-              d="M214 148 Q285 112 372 152"
-              fill="none"
-              stroke={chapter >= 1 ? '#10B981' : '#818CF8'}
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              className="anim-dash"
-            />
+                  {/* 2.5D Clay Character Shading Gradients */}
+                  <radialGradient id="skin3D" cx="0.38" cy="0.32" r="0.7">
+                    <stop offset="0%" stopColor="#FFE1C6" />
+                    <stop offset="65%" stopColor="#F2BE96" />
+                    <stop offset="100%" stopColor="#D6946B" />
+                  </radialGradient>
+                  <linearGradient id="hair3D" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#3B4275" />
+                    <stop offset="100%" stopColor="#161933" />
+                  </linearGradient>
+                  <linearGradient id="indigoClay" x1="0" y1="0" x2="0.3" y2="1">
+                    <stop offset="0%" stopColor="#818CF8" />
+                    <stop offset="55%" stopColor="#4F46E5" />
+                    <stop offset="100%" stopColor="#312E81" />
+                  </linearGradient>
+                  <linearGradient id="emeraldClay" x1="0" y1="0" x2="0.4" y2="1">
+                    <stop offset="0%" stopColor="#34D399" />
+                    <stop offset="55%" stopColor="#10B981" />
+                    <stop offset="100%" stopColor="#047857" />
+                  </linearGradient>
+                  <linearGradient id="coralClay" x1="0" y1="0" x2="0.4" y2="1">
+                    <stop offset="0%" stopColor="#FDA4AF" />
+                    <stop offset="50%" stopColor="#F43F5E" />
+                    <stop offset="100%" stopColor="#BE123C" />
+                  </linearGradient>
+                  <linearGradient id="amberClay" x1="0" y1="0" x2="0.5" y2="1">
+                    <stop offset="0%" stopColor="#FDE68A" />
+                    <stop offset="55%" stopColor="#F59E0B" />
+                    <stop offset="100%" stopColor="#B45309" />
+                  </linearGradient>
+                  <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#0B0E24" floodOpacity="0.45" />
+                  </filter>
+                </defs>
 
-            {/* Scene 0: Incoming tourist question bubble */}
-            {chapter === 0 && (
-              <g className="anim-bubble">
-                <rect x="218" y="64" width="160" height="44" rx="14" fill="#DCF8C6" />
-                <text
-                  x="298"
-                  y="84"
-                  textAnchor="middle"
-                  fill="#14172B"
-                  fontSize="12.5"
-                  fontWeight="700"
-                >
-                  ¿2 cupos mañana?
-                </text>
-                <text
-                  x="298"
-                  y="100"
-                  textAnchor="middle"
-                  fill="#065F46"
-                  fontSize="10.5"
-                  fontWeight="600"
-                >
-                  ¿Aceptan Yape?
-                </text>
-              </g>
-            )}
+                {/* Background Sky */}
+                <rect width="560" height="276" fill="url(#nightSky3D)" />
 
-            {/* Scene 1: 2D Friendly altoque Bot answers in 8s */}
-            {chapter === 1 && (
-              <g className="anim-bubble">
-                {/* Bot Character */}
-                <g className="anim-float">
-                  <line x1="278" y1="54" x2="278" y2="64" stroke="#67E8F9" strokeWidth="2.5" />
-                  <circle cx="278" cy="52" r="4" fill="#67E8F9" />
-                  <rect x="256" y="64" width="44" height="36" rx="12" fill="#4648E5" stroke="#A5B4FC" strokeWidth="2" />
-                  <circle cx="270" cy="80" r="3.5" fill="#FFFFFF" />
-                  <circle cx="286" cy="80" r="3.5" fill="#FFFFFF" />
+                {/* Distant 3D Mountain Depth */}
+                <path
+                  d="M0 226 Q135 178 270 212 T560 198 V276 H0 Z"
+                  fill="#191F47"
+                  opacity="0.7"
+                />
+                {/* Foreground Floor Stage with Perspective */}
+                <ellipse cx="280" cy="252" rx="260" ry="34" fill="#10132C" opacity="0.85" />
+
+                {/* Moon & Soft Halo */}
+                <circle cx="66" cy="48" r="36" fill="url(#moonGlow)" />
+                <path
+                  d="M60 33C51 37 47 47 51 56C55 65 65 69 74 65C64 64 58 56 59 47C59 41 61 36 60 33Z"
+                  fill="#FEF08A"
+                />
+
+                {/* Twinkling Stars */}
+                <circle cx="136" cy="36" r="2.2" fill="#E0E7FF" className="anim-sparkle" />
+                <circle
+                  cx="286"
+                  cy="24"
+                  r="2.6"
+                  fill="#FEF08A"
+                  className="anim-sparkle"
+                  style={{ animationDelay: '0.4s' }}
+                />
+                <circle
+                  cx="436"
+                  cy="34"
+                  r="2"
+                  fill="#A5B4FC"
+                  className="anim-sparkle"
+                  style={{ animationDelay: '0.8s' }}
+                />
+                <circle
+                  cx="518"
+                  cy="58"
+                  r="2.4"
+                  fill="#FEF08A"
+                  className="anim-sparkle"
+                  style={{ animationDelay: '0.2s' }}
+                />
+
+                {/* Warm Lamp Halo */}
+                <motion.circle
+                  cx="196"
+                  cy="168"
+                  r="48"
+                  fill="url(#lampHalo)"
+                  animate={prefersReducedMotion ? undefined : { scale: [0.95, 1.08, 0.95], opacity: [0.75, 1, 0.75] }}
+                  transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+                />
+
+                {/* === 2.5D CARMEN SLEEPING PEACEFULLY === */}
+                <g filter="url(#softShadow)">
+                  {/* 3D Bed Frame & Headboard */}
+                  <rect x="22" y="142" width="14" height="90" rx="6" fill="#4338CA" />
+                  <rect x="25" y="145" width="4" height="84" rx="2" fill="#6366F1" opacity="0.6" />
+                  <rect x="22" y="206" width="160" height="26" rx="8" fill="#272469" />
+                  <rect x="34" y="190" width="148" height="20" rx="7" fill="#E0E7FF" />
+                  {/* Puffed 3D Pillow */}
+                  <rect x="35" y="166" width="46" height="24" rx="12" fill="#FFFFFF" />
+                  <path d="M40 170H74" stroke="#E0E7FF" strokeWidth="2" strokeLinecap="round" />
+
+                  {/* Carmen's 3D Shaded Head */}
+                  <circle cx="58" cy="161" r="18" fill="url(#hair3D)" />
+                  <circle cx="62" cy="164" r="14.5" fill="url(#skin3D)" />
+                  <path d="M48 158C52 148 67 148 74 156C66 154 55 155 48 158Z" fill="url(#hair3D)" />
+                  {/* Peaceful Eyelash & Smile */}
                   <path
-                    d="M271 90Q278 95 285 90"
-                    stroke="#6EE7B7"
-                    strokeWidth="2.2"
+                    d="M57 165Q61 168 65 165"
+                    stroke="#1F2442"
+                    strokeWidth="1.9"
                     strokeLinecap="round"
                     fill="none"
                   />
+                  <circle cx="56" cy="169" r="2.2" fill="#FB7185" opacity="0.35" />
+
+                  {/* Breathing 3D Cozy Quilt */}
+                  <motion.g
+                    style={{ transformOrigin: '126px 212px' }}
+                    animate={prefersReducedMotion ? undefined : { scaleY: [1, 1.045, 1] }}
+                    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <path
+                      d="M76 174C94 167 154 169 178 184V212H74V180C74 177 75 175 76 174Z"
+                      fill="url(#indigoClay)"
+                    />
+                    {/* Glossy top fold */}
+                    <path d="M76 174H92V212H74V180Z" fill="#A5B4FC" />
+                    <path
+                      d="M98 182C118 179 144 181 168 189"
+                      stroke="#C7D2FE"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      opacity="0.45"
+                      fill="none"
+                    />
+                  </motion.g>
+
+                  {/* 3D Nightstand + Lamp */}
+                  <rect x="186" y="186" width="26" height="44" rx="6" fill="#312E81" />
+                  <rect x="196" y="172" width="6" height="14" fill="#C7D2FE" />
+                  <path d="M185 172L191 155H204L210 172H185Z" fill="url(#amberClay)" />
                 </g>
 
-                {/* Instant reply bubble */}
-                <rect x="206" y="108" width="164" height="46" rx="14" fill="#FFFFFF" />
-                <text
-                  x="288"
-                  y="128"
-                  textAnchor="middle"
-                  fill="#14172B"
-                  fontSize="12"
-                  fontWeight="800"
-                >
-                  ¡Sí! 2 cupos · S/ 300
-                </text>
-                <text
-                  x="288"
-                  y="144"
-                  textAnchor="middle"
-                  fill="#008F63"
-                  fontSize="10.5"
-                  fontWeight="700"
-                >
-                  ⚡ Responde en 8 seg
-                </text>
-              </g>
-            )}
+                {/* Animated Floating Zzz */}
+                {!prefersReducedMotion && (
+                  <>
+                    <motion.text
+                      x="78"
+                      y="142"
+                      fill="#A5B4FC"
+                      fontSize="14"
+                      fontWeight="800"
+                      animate={{ y: [0, -18], x: [0, 8], opacity: [0, 1, 0], scale: [0.8, 1.1] }}
+                      transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
+                    >
+                      Z
+                    </motion.text>
+                    <motion.text
+                      x="92"
+                      y="132"
+                      fill="#C7D2FE"
+                      fontSize="11"
+                      fontWeight="800"
+                      animate={{ y: [0, -16], x: [0, 7], opacity: [0, 1, 0], scale: [0.8, 1.05] }}
+                      transition={{ duration: 2.6, repeat: Infinity, delay: 0.85, ease: 'easeOut' }}
+                    >
+                      z
+                    </motion.text>
+                    <motion.text
+                      x="104"
+                      y="122"
+                      fill="#E0E7FF"
+                      fontSize="9.5"
+                      fontWeight="800"
+                      animate={{ y: [0, -14], x: [0, 6], opacity: [0, 1, 0] }}
+                      transition={{ duration: 2.6, repeat: Infinity, delay: 1.65, ease: 'easeOut' }}
+                    >
+                      z
+                    </motion.text>
+                  </>
+                )}
 
-            {/* Scene 2: Confirmed Ticket & Stock Update */}
-            {chapter === 2 && (
-              <g className="anim-bubble">
-                <rect
-                  x="208"
-                  y="66"
-                  width="162"
-                  height="64"
-                  rx="16"
-                  fill="#10B981"
-                  stroke="#A7F3D0"
-                  strokeWidth="2"
-                />
-                <circle cx="232" cy="92" r="12" fill="#FFFFFF" className="anim-check" />
+                {/* Ground Label: Carmen */}
+                <rect x="42" y="241" width="120" height="22" rx="11" fill="#272469" stroke="#4338CA" strokeWidth="1" />
+                <text x="102" y="256" textAnchor="middle" fill="#E0E7FF" fontSize="11" fontWeight="700">
+                  Carmen · durmiendo
+                </text>
+
+                {/* === ANIMATED ENERGY ARC BETWEEN CHARACTERS === */}
                 <path
-                  d="M227 92L231 96L238 88"
-                  stroke="#059669"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  d="M214 156 Q292 124 380 158"
                   fill="none"
+                  stroke={chapter >= 1 ? '#34D399' : '#818CF8'}
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  className="anim-dash"
                 />
-                <text x="252" y="90" fill="#FFFFFF" fontSize="13" fontWeight="800">
-                  #ATQ-409
+
+                {/* === 2.5D ALTOQUE BOT HOVERING IN CHAPTER 1 === */}
+                {chapter === 1 && (
+                  <g>
+                    {/* Dynamic Hover Floor Shadow */}
+                    <motion.ellipse
+                      cx="286"
+                      cy="192"
+                      rx="20"
+                      ry="5"
+                      fill="#0B0E24"
+                      opacity="0.45"
+                      animate={prefersReducedMotion ? undefined : { scaleX: [0.85, 1.05, 0.85], opacity: [0.3, 0.5, 0.3] }}
+                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                    <motion.g
+                      filter="url(#softShadow)"
+                      initial={{ scale: 0.6, opacity: 0, y: 12 }}
+                      animate={
+                        prefersReducedMotion
+                          ? { scale: 1, opacity: 1 }
+                          : { scale: 1, opacity: 1, y: [0, -7, 0] }
+                      }
+                      transition={{
+                        scale: { type: 'spring', stiffness: 260, damping: 18 },
+                        y: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' },
+                      }}
+                    >
+                      <line x1="286" y1="118" x2="286" y2="128" stroke="#67E8F9" strokeWidth="2.8" />
+                      <circle cx="286" cy="115" r="4.5" fill="#67E8F9" />
+                      <rect
+                        x="261"
+                        y="128"
+                        width="50"
+                        height="40"
+                        rx="15"
+                        fill="url(#indigoClay)"
+                        stroke="#A5B4FC"
+                        strokeWidth="2"
+                      />
+                      {/* Glossy Visor */}
+                      <rect x="267" y="135" width="38" height="22" rx="9" fill="#14172B" />
+                      <circle cx="278" cy="145" r="3.4" fill="#34D399" />
+                      <circle cx="294" cy="145" r="3.4" fill="#34D399" />
+                      <path
+                        d="M279 152Q286 156 293 152"
+                        stroke="#6EE7B7"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    </motion.g>
+                  </g>
+                )}
+
+                {/* === 2.5D TOURIST WITH BACKPACK & GLOWING PHONE === */}
+                {/* Shadow on ground */}
+                <ellipse cx="452" cy="233" rx="36" ry="7" fill="#0B0E24" opacity="0.5" />
+                <motion.g
+                  filter="url(#softShadow)"
+                  animate={prefersReducedMotion ? undefined : { y: [0, -4, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  {/* 3D Backpack */}
+                  <rect x="466" y="136" width="30" height="60" rx="12" fill="url(#coralClay)" />
+                  <rect x="473" y="146" width="16" height="18" rx="5" fill="#FDA4AF" opacity="0.8" />
+
+                  {/* Legs */}
+                  <rect x="434" y="196" width="14" height="36" rx="6" fill="#334155" />
+                  <rect x="454" y="196" width="14" height="36" rx="6" fill="#1E293B" />
+
+                  {/* 3D Jacket */}
+                  <rect x="426" y="133" width="48" height="69" rx="18" fill="url(#emeraldClay)" />
+                  <path d="M446 133V198" stroke="#065F46" strokeWidth="2.5" opacity="0.6" />
+                  {/* Collar Highlight */}
+                  <path d="M434 137H462" stroke="#6EE7B7" strokeWidth="2.5" strokeLinecap="round" opacity="0.6" />
+
+                  {/* 3D Head & Cap */}
+                  <circle cx="450" cy="108" r="22" fill="url(#skin3D)" />
+                  <path d="M428 104C428 88 472 88 472 104Z" fill="url(#amberClay)" />
+                  <rect x="415" y="100" width="27" height="6.5" rx="3.2" fill="#D97706" />
+                  <circle cx="441" cy="110" r="2.4" fill="#14172B" />
+                  <circle cx="454" cy="110" r="2.4" fill="#14172B" />
+                  <path
+                    d={chapter === 2 ? 'M439 118Q447 126 456 118' : 'M442 118Q447 122 453 118'}
+                    stroke="#8B4513"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+
+                  {/* Arm + 3D Glowing Smartphone */}
+                  <path d="M430 148L406 164" stroke="#10B981" strokeWidth="12" strokeLinecap="round" />
+                  <motion.g
+                    style={{ transformOrigin: '397px 164px' }}
+                    animate={prefersReducedMotion ? undefined : { rotate: [-2, 2, -2] }}
+                    transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    <rect
+                      x="383"
+                      y="141"
+                      width="28"
+                      height="46"
+                      rx="7"
+                      fill="#0F172A"
+                      stroke="#64748B"
+                      strokeWidth="2"
+                    />
+                    <rect x="387" y="146" width="20" height="34" rx="4" fill="#ECFDF5" />
+                    <rect x="390" y="152" width="14" height="7" rx="2.5" fill="#10B981" />
+                    <rect x="390" y="162" width="11" height="4" rx="2" fill="#94A3B8" />
+                  </motion.g>
+                </motion.g>
+
+                {/* Ground Label: Turista */}
+                <rect x="392" y="241" width="118" height="22" rx="11" fill="#065F46" stroke="#10B981" strokeWidth="1" />
+                <text x="451" y="256" textAnchor="middle" fill="#ECFDF5" fontSize="11" fontWeight="700">
+                  Turista · en línea
                 </text>
-                <text x="252" y="106" fill="#ECFDF5" fontSize="11" fontWeight="700">
-                  Pagado · S/ 300
-                </text>
-                <text x="289" y="122" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="700">
-                  Cupos: 2 → 0
-                </text>
+              </svg>
 
-                {/* Sparkles */}
-                <path
-                  d="M376 56L379 63L386 66L379 69L376 76L373 69L366 66L373 63Z"
-                  fill="#FDE68A"
-                  className="anim-sparkle"
-                />
-              </g>
-            )}
+              {/* === FOREGROUND 3D FLOATING GLASS / CLAY CARDS === */}
+              <div
+                className="pointer-events-none absolute inset-x-0 top-5 sm:top-7 flex justify-center px-3"
+                style={{ transform: 'translateZ(28px)' }}
+              >
+                <AnimatePresence mode="wait">
+                  {chapter === 0 && (
+                    <motion.div
+                      key="card-q"
+                      initial={{ opacity: 0, y: 14, scale: 0.92, rotateX: 12 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
+                      transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+                      className="bg-[#DCF8C6]/95 backdrop-blur-md border border-white/60 text-[#14172B] rounded-2xl px-4 py-2.5 shadow-[0_14px_30px_rgba(0,0,0,0.28)] max-w-[215px] text-center"
+                    >
+                      <p className="text-[12.5px] sm:text-[13.5px] font-extrabold leading-tight">
+                        ¿2 cupos mañana?
+                      </p>
+                      <p className="text-[11px] font-semibold text-[#065F46] mt-0.5">
+                        ¿Aceptan Yape?
+                      </p>
+                    </motion.div>
+                  )}
 
-            {/* === CHARACTER 2: 2D TOURIST WITH BACKPACK & PHONE === */}
-            <g className="anim-float-slow">
-              {/* Backpack behind shoulder */}
-              <rect x="466" y="138" width="28" height="58" rx="11" fill="#F43F5E" />
-              <rect x="472" y="148" width="16" height="16" rx="4" fill="#FDA4AF" />
+                  {chapter === 1 && (
+                    <motion.div
+                      key="card-bot"
+                      initial={{ opacity: 0, y: 14, scale: 0.9, rotateX: 12 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
+                      transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+                      className="bg-white/95 backdrop-blur-md border border-white text-[#14172B] rounded-2xl px-4 py-2.5 shadow-[0_16px_34px_rgba(0,0,0,0.3)] text-center"
+                    >
+                      <p className="text-[12.5px] sm:text-[13.5px] font-extrabold leading-tight">
+                        ¡Sí! 2 cupos · S/ 300
+                      </p>
+                      <p className="text-[11px] font-bold text-[#008F63] mt-0.5 inline-flex items-center gap-1">
+                        <Zap className="w-3 h-3 text-[#D97706]" />
+                        Responde en 8 seg
+                      </p>
+                    </motion.div>
+                  )}
 
-              {/* Legs */}
-              <rect x="434" y="196" width="14" height="36" rx="6" fill="#334155" />
-              <rect x="454" y="196" width="14" height="36" rx="6" fill="#1E293B" />
-
-              {/* Torso / Jacket */}
-              <rect x="426" y="134" width="48" height="68" rx="18" fill="#10B981" />
-              <path d="M446 134V198" stroke="#059669" strokeWidth="2.5" />
-
-              {/* Head & Traveler Cap */}
-              <circle cx="450" cy="108" r="22" fill="#F4C7A1" />
-              {/* Cap */}
-              <path d="M428 104C428 89 472 89 472 104Z" fill="#F59E0B" />
-              <rect x="416" y="100" width="26" height="6" rx="3" fill="#D97706" />
-              {/* Eyes & Smile */}
-              <circle cx="441" cy="110" r="2.3" fill="#14172B" />
-              <circle cx="454" cy="110" r="2.3" fill="#14172B" />
-              <path
-                d={chapter === 2 ? 'M440 118Q447 125 455 118' : 'M442 118Q447 122 453 118'}
-                stroke="#8B4513"
-                strokeWidth="2"
-                strokeLinecap="round"
-                fill="none"
-              />
-
-              {/* Arm + Glowing Phone */}
-              <path
-                d="M430 148L406 164"
-                stroke="#10B981"
-                strokeWidth="12"
-                strokeLinecap="round"
-              />
-              <rect
-                x="384"
-                y="142"
-                width="26"
-                height="44"
-                rx="6"
-                fill="#14172B"
-                stroke="#64748B"
-                strokeWidth="2"
-              />
-              <rect x="388" y="147" width="18" height="32" rx="3" fill="#ECFDF5" />
-              <rect x="391" y="153" width="12" height="6" rx="2" fill="#10B981" />
-              <rect x="391" y="162" width="10" height="4" rx="2" fill="#94A3B8" />
-            </g>
-
-            {/* Label: Turista */}
-            <rect x="392" y="236" width="118" height="22" rx="11" fill="#065F46" />
-            <text
-              x="451"
-              y="251"
-              textAnchor="middle"
-              fill="#ECFDF5"
-              fontSize="11"
-              fontWeight="700"
+                  {chapter === 2 && (
+                    <motion.div
+                      key="card-ticket"
+                      initial={{ opacity: 0, y: 16, scale: 0.85, rotateY: -12 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, rotateY: 0 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.92 }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                      className="bg-gradient-to-br from-[#10B981] to-[#059669] text-white border border-[#A7F3D0]/80 rounded-2xl px-4 py-3 shadow-[0_18px_38px_rgba(16,185,129,0.45)] flex items-center gap-3"
+                    >
+                      <span className="w-9 h-9 rounded-full bg-white text-[#059669] flex items-center justify-center shrink-0 shadow-sm">
+                        <Check className="w-5 h-5 stroke-[3]" />
+                      </span>
+                      <div>
+                        <p className="text-[13px] sm:text-[14px] font-extrabold leading-tight">
+                          #ATQ-409 · Pagado
+                        </p>
+                        <p className="text-[11px] font-semibold text-[#ECFDF5] tabular-nums">
+                          +S/ 300 · Cupos 2 → 0
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          ) : (
+            /* === MORNING SCENE (2.5D Happy Carmen + 3D Floating Morning Card) === */
+            <motion.div
+              key="morning-stage"
+              initial={{ opacity: 0.25, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.25, scale: 0.985 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="relative"
             >
-              Turista · en línea
-            </text>
-          </svg>
-        ) : (
-          /* MORNING SCENE (Chapter 3: 8:00 a.m. Happy Carmen with Coffee + Sale!) */
-          <svg
-            viewBox="0 0 560 270"
-            className="w-full h-auto block select-none"
-            role="img"
-            aria-label={current.caption}
-          >
-            <defs>
-              <linearGradient id="morningSky" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FEF3C7" />
-                <stop offset="55%" stopColor="#FAF9F6" />
-                <stop offset="100%" stopColor="#ECFDF5" />
-              </linearGradient>
-            </defs>
+              <svg
+                viewBox="0 0 560 276"
+                className="w-full h-auto block"
+                role="img"
+                aria-label={current.caption}
+              >
+                <defs>
+                  <linearGradient id="morningSky3D" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#FEF3C7" />
+                    <stop offset="50%" stopColor="#FAF9F6" />
+                    <stop offset="100%" stopColor="#ECFDF5" />
+                  </linearGradient>
+                  <radialGradient id="sun3D" cx="0.35" cy="0.35" r="0.65">
+                    <stop offset="0%" stopColor="#FEF08A" />
+                    <stop offset="65%" stopColor="#FBBF24" />
+                    <stop offset="100%" stopColor="#F59E0B" />
+                  </radialGradient>
+                  <radialGradient id="skin3DMorning" cx="0.38" cy="0.32" r="0.7">
+                    <stop offset="0%" stopColor="#FFE1C6" />
+                    <stop offset="65%" stopColor="#F2BE96" />
+                    <stop offset="100%" stopColor="#D6946B" />
+                  </radialGradient>
+                  <linearGradient id="hair3DMorning" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#3B4275" />
+                    <stop offset="100%" stopColor="#161933" />
+                  </linearGradient>
+                  <linearGradient id="indigoMorning" x1="0" y1="0" x2="0.3" y2="1">
+                    <stop offset="0%" stopColor="#818CF8" />
+                    <stop offset="55%" stopColor="#4648E5" />
+                    <stop offset="100%" stopColor="#312E81" />
+                  </linearGradient>
+                  <filter id="morningShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#14172B" floodOpacity="0.16" />
+                  </filter>
+                </defs>
 
-            {/* Morning Sky */}
-            <rect width="560" height="270" fill="url(#morningSky)" />
+                <rect width="560" height="276" fill="url(#morningSky3D)" />
 
-            {/* Soft Cusco Hills */}
-            <path
-              d="M0 225 Q120 170 260 210 T560 198 V270 H0 Z"
-              fill="#D1FAE5"
-              opacity="0.7"
-            />
-            <path
-              d="M0 242 Q190 205 380 232 T560 224 V270 H0 Z"
-              fill="#A7F3D0"
-              opacity="0.6"
-            />
+                {/* Layered Cusco Hills */}
+                <path d="M0 225 Q130 168 275 212 T560 198 V276 H0 Z" fill="#D1FAE5" opacity="0.8" />
+                <path d="M0 245 Q195 206 385 234 T560 224 V276 H0 Z" fill="#A7F3D0" opacity="0.7" />
 
-            {/* Happy Morning Sun */}
-            <g className="anim-float-slow">
-              <circle cx="76" cy="56" r="24" fill="#FBBF24" />
-              <circle cx="76" cy="56" r="34" fill="#FDE68A" opacity="0.45" />
-            </g>
+                {/* Rotating 3D Morning Sun */}
+                <g transform="translate(74, 56)">
+                  <motion.g
+                    animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+                    transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+                  >
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                      <line
+                        key={deg}
+                        x1="0"
+                        y1="-33"
+                        x2="0"
+                        y2="-40"
+                        stroke="#FBBF24"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        transform={`rotate(${deg})`}
+                      />
+                    ))}
+                  </motion.g>
+                  <circle cx="0" cy="0" r="24" fill="url(#sun3D)" />
+                </g>
 
-            {/* === CHARACTER: HAPPY AWAKE CARMEN WITH COFFEE === */}
-            <g className="anim-bubble">
-              {/* Hair back */}
-              <circle cx="176" cy="112" r="30" fill="#1F2442" />
-              {/* Sweater / Blazer */}
-              <rect x="142" y="138" width="68" height="94" rx="26" fill="#4648E5" />
-              <path d="M164 138L176 164L188 138Z" fill="#EEF2FF" />
+                {/* === 2.5D HAPPY AWAKE CARMEN WITH STEAMING COFFEE === */}
+                <ellipse cx="166" cy="242" rx="44" ry="8" fill="#10B981" opacity="0.22" />
+                <motion.g
+                  filter="url(#morningShadow)"
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={
+                    prefersReducedMotion
+                      ? { y: 0, opacity: 1 }
+                      : { y: [0, -4, 0], opacity: 1 }
+                  }
+                  transition={{
+                    opacity: { duration: 0.35 },
+                    y: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+                  }}
+                >
+                  <circle cx="166" cy="112" r="30" fill="url(#hair3DMorning)" />
+                  <rect x="132" y="138" width="68" height="96" rx="26" fill="url(#indigoMorning)" />
+                  <path d="M154 138L166 164L178 138Z" fill="#EEF2FF" />
 
-              {/* Face */}
-              <circle cx="176" cy="110" r="24" fill="#F4C7A1" />
-              <path d="M152 102C158 84 196 84 200 104C188 94 164 94 152 102Z" fill="#1F2442" />
-              {/* Happy Eyes & Big Smile */}
-              <circle cx="168" cy="110" r="2.6" fill="#14172B" />
-              <circle cx="184" cy="110" r="2.6" fill="#14172B" />
-              <path
-                d="M167 119Q176 128 185 119"
-                stroke="#8B4513"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                fill="none"
-              />
-              {/* Rosy Cheeks */}
-              <circle cx="161" cy="116" r="3.5" fill="#FB7185" opacity="0.45" />
-              <circle cx="191" cy="116" r="3.5" fill="#FB7185" opacity="0.45" />
+                  <circle cx="166" cy="110" r="24" fill="url(#skin3DMorning)" />
+                  <path d="M142 102C148 84 186 84 190 104C178 94 154 94 142 102Z" fill="url(#hair3DMorning)" />
+                  <circle cx="158" cy="110" r="2.6" fill="#14172B" />
+                  <circle cx="174" cy="110" r="2.6" fill="#14172B" />
+                  <path
+                    d="M157 119Q166 128 175 119"
+                    stroke="#8B4513"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <circle cx="151" cy="116" r="3.6" fill="#FB7185" opacity="0.45" />
+                  <circle cx="181" cy="116" r="3.6" fill="#FB7185" opacity="0.45" />
 
-              {/* Left Arm + Coffee Mug */}
-              <path
-                d="M144 156L116 172"
-                stroke="#4648E5"
-                strokeWidth="13"
-                strokeLinecap="round"
-              />
-              <rect x="94" y="156" width="26" height="28" rx="6" fill="#FFFFFF" stroke="#E2DFD7" strokeWidth="2" />
-              <path
-                d="M120 162C127 162 127 176 120 176"
-                stroke="#FFFFFF"
-                strokeWidth="3.5"
-                fill="none"
-              />
-              {/* Coffee Steam */}
-              <path
-                d="M102 150Q98 142 104 134"
-                stroke="#D97706"
-                strokeWidth="2"
-                strokeLinecap="round"
-                fill="none"
-                className="anim-steam"
-              />
-              <path
-                d="M111 150Q115 142 109 134"
-                stroke="#D97706"
-                strokeWidth="2"
-                strokeLinecap="round"
-                fill="none"
-                className="anim-steam"
-                style={{ animationDelay: '0.6s' }}
-              />
+                  {/* Coffee Mug + Rising Steam */}
+                  <path d="M134 156L106 172" stroke="#4648E5" strokeWidth="13" strokeLinecap="round" />
+                  <rect x="84" y="156" width="26" height="28" rx="7" fill="#FFFFFF" stroke="#E2DFD7" strokeWidth="2" />
+                  <path d="M110 162C117 162 117 176 110 176" stroke="#FFFFFF" strokeWidth="3.5" fill="none" />
+                  <path
+                    d="M92 150Q88 142 94 134"
+                    stroke="#D97706"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    fill="none"
+                    className="anim-steam"
+                  />
+                  <path
+                    d="M101 150Q105 142 99 134"
+                    stroke="#D97706"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    fill="none"
+                    className="anim-steam"
+                    style={{ animationDelay: '0.6s' }}
+                  />
 
-              {/* Right Arm + Phone */}
-              <path
-                d="M208 156L234 166"
-                stroke="#4648E5"
-                strokeWidth="13"
-                strokeLinecap="round"
-              />
-              <rect x="232" y="142" width="26" height="44" rx="6" fill="#14172B" />
-              <rect x="236" y="147" width="18" height="34" rx="3" fill="#10B981" />
-              <path
-                d="M240 164L244 168L250 160"
-                stroke="#FFFFFF"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            </g>
+                  {/* Phone in Right Hand */}
+                  <path d="M198 156L224 166" stroke="#4648E5" strokeWidth="13" strokeLinecap="round" />
+                  <rect x="222" y="142" width="26" height="44" rx="7" fill="#14172B" />
+                  <rect x="226" y="147" width="18" height="34" rx="4" fill="#10B981" />
+                  <path
+                    d="M230 164L234 168L240 160"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                </motion.g>
+              </svg>
 
-            {/* === RIGHT: CLEAN MORNING SALE RESULT CARD === */}
-            <g className="anim-bubble">
-              <rect
-                x="286"
-                y="54"
-                width="244"
-                height="168"
-                rx="22"
-                fill="#FFFFFF"
-                stroke="#EAE8E3"
-                strokeWidth="2"
-              />
-              <text x="308" y="84" fill="#5B6073" fontSize="12" fontWeight="700">
-                ☀️ Buenos días, Carmen
-              </text>
+              {/* Floating 3D Morning Result Card */}
+              <motion.div
+                initial={{ opacity: 0, x: 24, scale: 0.92, rotateY: 10 }}
+                animate={{ opacity: 1, x: 0, scale: 1, rotateY: 0 }}
+                transition={{ type: 'spring', stiffness: 240, damping: 20, delay: 0.08 }}
+                style={{ transform: 'translateZ(30px)' }}
+                className="pointer-events-none absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-[50%] max-w-[242px] bg-white/95 backdrop-blur-md border border-[#EAE8E3] rounded-[20px] p-3 sm:p-4 shadow-[0_18px_40px_rgba(20,23,43,0.14)] space-y-2.5"
+              >
+                <p className="text-[11px] sm:text-[12px] font-bold text-[#5B6073]">
+                  ☀️ Buenos días, Carmen
+                </p>
 
-              {/* Green Confirmed Ticket */}
-              <rect x="306" y="98" width="204" height="58" rx="14" fill="#ECFDF5" stroke="#10B981" strokeWidth="1.8" />
-              <circle cx="330" cy="127" r="11" fill="#10B981" className="anim-check" />
-              <path
-                d="M325 127L329 131L336 123"
-                stroke="#FFFFFF"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-              <text x="349" y="123" fill="#14172B" fontSize="13.5" fontWeight="800">
-                #ATQ-409 · +S/ 300
-              </text>
-              <text x="349" y="140" fill="#008F63" fontSize="11" fontWeight="700">
-                Valle Sagrado · 2 cupos
-              </text>
+                <div className="bg-[#ECFDF5] border border-[#10B981] rounded-xl p-2 sm:p-2.5 flex items-center gap-2">
+                  <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#10B981] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11.5px] sm:text-[13px] font-extrabold text-[#14172B] truncate">
+                      #ATQ-409 · +S/ 300
+                    </p>
+                    <p className="text-[9.5px] sm:text-[10.5px] font-bold text-[#008F63] truncate">
+                      Valle Sagrado · 2 cupos
+                    </p>
+                  </div>
+                </div>
 
-              {/* 2 Mini Bottom Pills */}
-              <rect x="306" y="168" width="96" height="34" rx="10" fill="#EEF2FF" />
-              <text x="354" y="189" textAnchor="middle" fill="#4648E5" fontSize="11.5" fontWeight="800">
-                Cupos: 2 → 0
-              </text>
-
-              <rect x="412" y="168" width="98" height="34" rx="10" fill="#14172B" />
-              <text x="461" y="189" textAnchor="middle" fill="#6EE7B7" fontSize="11.5" fontWeight="800">
-                0% sobreventa
-              </text>
-
-              {/* Celebration Sparkles */}
-              <path
-                d="M524 40L527 48L535 51L527 54L524 62L521 54L513 51L521 48Z"
-                fill="#F59E0B"
-                className="anim-sparkle"
-              />
-            </g>
-          </svg>
-        )}
-      </div>
+                <div className="grid grid-cols-2 gap-1.5 text-center">
+                  <span className="py-1.5 px-1 rounded-lg bg-[#EEF2FF] text-[#4648E5] text-[10px] sm:text-[11px] font-extrabold tabular-nums">
+                    Cupos: 2 → 0
+                  </span>
+                  <span className="py-1.5 px-1 rounded-lg bg-[#14172B] text-[#6EE7B7] text-[10px] sm:text-[11px] font-extrabold">
+                    0% sobreventa
+                  </span>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
 
       {/* Bottom Caption + Quick Status Pills */}
       <div className="px-4 py-3.5 bg-white border-t border-[#EAE8E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <p key={`cap-${chapter}`} className="text-[13.5px] font-bold text-[#14172B] anim-bubble">
-          {current.caption}
-        </p>
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={`cap-${chapter}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22 }}
+            className="text-[13.5px] font-bold text-[#14172B]"
+          >
+            {current.caption}
+          </motion.p>
+        </AnimatePresence>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span
@@ -655,10 +829,14 @@ export const HeroStoryline: React.FC<HeroStorylineProps> = ({ initialCupos }) =>
             Neto oculto
           </span>
           {sold && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#008F63] text-[11px] font-bold anim-bubble">
+            <motion.span
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#008F63] text-[11px] font-bold"
+            >
               <Sparkles className="w-3 h-3" />
               +S/ 300
-            </span>
+            </motion.span>
           )}
         </div>
       </div>
