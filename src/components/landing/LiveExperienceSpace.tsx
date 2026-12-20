@@ -8,7 +8,6 @@ import {
   ChevronRight,
   LayoutDashboard,
   Lock,
-  MapPin,
   MessageCircle,
   Pause,
   Play,
@@ -24,10 +23,10 @@ interface LiveExperienceSpaceProps {
 }
 
 const STEPS = [
-  { id: 0, label: '1. Pregunta', tag: '11:15 p.m.' },
-  { id: 1, label: '2. Responde', tag: '⚡ 8 seg' },
-  { id: 2, label: '3. Reserva', tag: '#ATQ-409' },
-  { id: 3, label: '4. Actualiza', tag: '0% sobreventa' },
+  { id: 0, label: '1. Consulta', tag: 'City Tour' },
+  { id: 1, label: '2. Info y costo', tag: 'Incluye / No' },
+  { id: 2, label: '3. Cuentas', tag: 'Yape / BCP' },
+  { id: 3, label: '4. Confirmado', tag: '#ATQ-409' },
 ];
 
 const SCENE_DURATION_MS = 3800;
@@ -165,7 +164,7 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
 
   return (
     <section ref={containerRef} className="py-4 sm:py-9 px-2.5 sm:px-6 lg:px-8">
-      <div className="max-w-[780px] mx-auto space-y-4 sm:space-y-6">
+      <div className="max-w-[860px] mx-auto space-y-4 sm:space-y-7">
         {/* Top Title + Minimal View Switch */}
         <div className="text-center space-y-2.5 sm:space-y-3">
           <h1 className="font-display font-extrabold text-[21px] sm:text-[32px] leading-[1.12] tracking-[-0.025em] text-[#14172B]">
@@ -183,7 +182,7 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
               }`}
             >
               <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span>Celular</span>
+              <span>Conversación</span>
             </button>
             <button
               type="button"
@@ -200,8 +199,8 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
           </div>
         </div>
 
-        {/* Always 2-Column Layout: Vertical Steps (Left) + Phone / Panel (Right), scaled for mobile */}
-        <div className="grid grid-cols-12 gap-2.5 sm:gap-7 items-center">
+        {/* Always 2-Column Layout: Vertical Steps (Left) + 3D Android / Panel (Right) */}
+        <div className="grid grid-cols-12 gap-2.5 sm:gap-8 items-center">
           {/* LEFT: Vertical Steps + Controls */}
           <div className="col-span-5 flex flex-col gap-1.5 sm:gap-2.5 min-w-0">
             {STEPS.map((step, idx) => {
@@ -264,20 +263,20 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
             })}
 
             {/* Compact Playback Controls */}
-            <div className="flex items-center justify-between gap-1 sm:gap-1.5 pt-1">
+            <div className="flex items-center justify-between gap-0.5 sm:gap-1.5 pt-1">
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label="Anterior"
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#373B4E] hover:text-[#14172B] cursor-pointer shrink-0"
+                className="w-6.5 h-6.5 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#373B4E] hover:text-[#14172B] cursor-pointer shrink-0"
               >
-                <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
                 aria-label={playing ? 'Pausar' : 'Reproducir'}
-                className="inline-flex items-center justify-center gap-1.5 h-7 px-2.5 sm:h-9 sm:px-3.5 rounded-full bg-[#14172B] hover:bg-[#252A4A] text-white text-[11px] sm:text-[12px] font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-6.5 px-2 sm:h-9 sm:px-3.5 rounded-full bg-[#14172B] hover:bg-[#252A4A] text-white text-[11px] sm:text-[12px] font-semibold cursor-pointer shrink-0"
               >
                 {playing ? (
                   <Pause className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -291,29 +290,29 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
                 onClick={() => setMuted((m) => !m)}
                 aria-label={muted ? 'Activar voz' : 'Silenciar voz'}
                 title={muted ? 'Activar voz' : 'Silenciar voz'}
-                className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
+                className={`w-6.5 h-6.5 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
                   muted
                     ? 'bg-white border-[#EAE8E3] text-[#5B6073] hover:text-[#14172B]'
                     : 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4648E5]'
                 }`}
               >
-                {muted ? <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+                {muted ? <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" /> : <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />}
               </button>
               <button
                 type="button"
                 onClick={handleNext}
                 aria-label="Siguiente"
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#373B4E] hover:text-[#14172B] cursor-pointer shrink-0"
+                className="w-6.5 h-6.5 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#373B4E] hover:text-[#14172B] cursor-pointer shrink-0"
               >
-                <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
               </button>
               <button
                 type="button"
                 onClick={handleReplay}
                 aria-label="Repetir"
-                className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#5B6073] hover:text-[#14172B] cursor-pointer shrink-0"
+                className="w-6.5 h-6.5 sm:w-9 sm:h-9 rounded-full bg-white border border-[#EAE8E3] flex items-center justify-center text-[#5B6073] hover:text-[#14172B] cursor-pointer shrink-0"
               >
-                <RotateCcw className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <RotateCcw className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
               </button>
             </div>
             <audio
@@ -334,154 +333,172 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
             </button>
           </div>
 
-          {/* RIGHT: Phone Closing the Sale (or Tu Panel), scaled cleanly for mobile */}
+          {/* RIGHT: Tall 3D Android Smartphone (no notch) with City Tour Cusco Flow or Tu Panel */}
           <div className="col-span-7 flex justify-center min-w-0">
             {activeTab === 'whatsapp' ? (
-              <div className="w-full max-w-[360px]">
-                <div className="rounded-[22px] sm:rounded-[32px] bg-[#14172B] p-1.5 sm:p-2.5 shadow-[0_16px_40px_rgba(20,23,43,0.18)] border border-[#282C45]">
-                  <div className="rounded-[17px] sm:rounded-[25px] overflow-hidden bg-[#EFEAE2] flex flex-col min-h-[305px] sm:min-h-[410px]">
-                    {/* Phone Header */}
-                    <div className="bg-white px-2 sm:px-3.5 py-1.5 sm:py-2.5 border-b border-[#EAE8E3] flex items-center justify-between gap-1.5 sm:gap-2">
-                      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <div className="w-full max-w-[230px] sm:max-w-[290px] space-y-3" style={{ perspective: 1200 }}>
+                <div className="relative rounded-[26px] sm:rounded-[34px] bg-gradient-to-b from-[#23273D] via-[#14172B] to-[#0D1021] p-[5px] sm:p-[8px] ring-1 ring-white/15 transition-transform duration-500 ease-out [transform:rotateY(-8deg)_rotateX(3deg)_rotateZ(-0.75deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)_rotateZ(0deg)] shadow-[5px_8px_0_#0A0D1B,0_22px_44px_-10px_rgba(11,5,22,0.34)] sm:shadow-[8px_12px_0_#0A0D1B,0_30px_60px_-12px_rgba(11,5,22,0.36)]">
+                  {/* Android Side Hardware Buttons */}
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:block absolute -right-[3px] top-24 w-[3px] h-12 rounded-r-sm bg-[#2D324D]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:block absolute -right-[3px] top-40 w-[3px] h-7 rounded-r-sm bg-[#2D324D]"
+                  />
+
+                  <div className="rounded-[21px] sm:rounded-[27px] overflow-hidden bg-[#EFEAE2] flex flex-col min-h-[430px] sm:min-h-[580px] relative">
+                    {/* Android Status Bar with Tiny Punch-Hole Camera (No Notch) */}
+                    <div className="bg-[#075E54] px-3 sm:px-4 pt-1.5 pb-1 flex items-center justify-between text-[8px] sm:text-[9.5px] font-semibold text-white/90">
+                      <span className="tabular-nums">23:15</span>
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#090D16] ring-1 ring-white/15"
+                      />
+                      <span className="tabular-nums tracking-tight">5G · 94%</span>
+                    </div>
+
+                    {/* Clean WhatsApp Business Header (Incoming Tourist Chat) */}
+                    <div className="bg-[#075E54] px-2.5 sm:px-3.5 pb-2 sm:pb-2.5 pt-0.5 flex items-center justify-between gap-2 text-white shadow-xs">
+                      <div className="flex items-center gap-2 min-w-0">
                         <img
-                          src="/images/avatar-carmen.jpg"
-                          alt="Carmen Tours"
+                          src="/images/avatar-diego.jpg"
+                          alt="Turista"
                           referrerPolicy="no-referrer"
-                          className="w-5 h-5 sm:w-7.5 sm:h-7.5 rounded-full object-cover border border-[#EAE8E3] shrink-0"
+                          className="w-6 h-6 sm:w-7.5 sm:h-7.5 rounded-full object-cover border border-white/25 shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="text-[10.5px] sm:text-[12.5px] font-bold text-[#14172B] truncate leading-tight">
-                            Carmen Tours
+                          <p className="text-[10.5px] sm:text-[12.5px] font-bold truncate leading-tight">
+                            Turista · City Tour
                           </p>
-                          <p className="text-[8.5px] sm:text-[10.5px] text-[#008F63] font-semibold flex items-center gap-1">
-                            <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-                            Bot 24/7
+                          <p className="text-[8px] sm:text-[10px] text-white/80 truncate">
+                            en línea
                           </p>
                         </div>
                       </div>
-                      <span
-                        className={`px-1.5 sm:px-2.5 py-0.5 rounded-full text-[8.5px] sm:text-[10.5px] font-bold tabular-nums border shrink-0 ${
-                          sold
-                            ? 'bg-[#ECFDF5] text-[#008F63] border-[#A7F3D0]'
-                            : 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
-                        }`}
-                      >
-                        {sold ? '0 cupos' : '2 cupos'}
-                      </span>
                     </div>
 
-                    {/* Chat Body */}
-                    <div className="flex-1 p-2 sm:p-3.5 space-y-1.5 sm:space-y-2.5 flex flex-col justify-between">
-                      <div className="space-y-1.5 sm:space-y-2.5">
-                        <div className="bg-white rounded-lg sm:rounded-xl border border-[#EAE8E3] flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5">
-                          <img
-                            src="/images/valle-sagrado-hero.jpg"
-                            alt="Valle Sagrado"
-                            referrerPolicy="no-referrer"
-                            className="w-8 h-7 sm:w-12 sm:h-10 rounded-md sm:rounded-lg object-cover shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-[10px] sm:text-[12px] font-bold text-[#14172B] truncate leading-tight">
-                              Valle Sagrado
-                            </p>
-                            <p className="text-[8.5px] sm:text-[10.5px] text-[#5B6073] flex items-center gap-0.5 sm:gap-1 tabular-nums truncate">
-                              <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#008F63] shrink-0" />
-                              Mañana · S/ 150 c/u
-                            </p>
-                          </div>
+                    {/* Conversation Flow Body (White = Tourist left, Green = You/altoque right) */}
+                    <div className="flex-1 p-2 sm:p-3 flex flex-col justify-between gap-1.5">
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <div className="flex justify-center pb-0.5">
+                          <span className="px-2 py-0.5 rounded-md bg-white/75 text-[#5B6073] text-[8px] sm:text-[9.5px] font-semibold shadow-2xs">
+                            Hoy
+                          </span>
                         </div>
 
-                        {/* Step 0: Pregunta */}
-                        <div className="flex justify-end anim-bubble">
-                          <div className="bg-[#DCF8C6] text-[#14172B] rounded-xl sm:rounded-2xl rounded-tr-sm px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[12.5px] leading-snug shadow-2xs">
-                            ¿2 cupos mañana? ¿Yape?
-                            <span className="text-[8px] sm:text-[9.5px] text-[#6B7083] ml-1 sm:ml-1.5 inline-flex items-center gap-0.5 tabular-nums">
-                              23:15 <CheckCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#4648E5]" />
+                        {/* Step 0: Turista escribe (Blanco a la izquierda) */}
+                        <div className="flex justify-start anim-bubble">
+                          <div className="bg-white text-[#14172B] rounded-xl sm:rounded-2xl rounded-tl-xs px-2 py-1.5 sm:px-3 sm:py-2 text-[9px] sm:text-[11px] leading-snug shadow-2xs max-w-[90%]">
+                            Hola, deseo más info del <strong>City Tour Cusco</strong>. ¿Tienen cupos
+                            para mañana?
+                            <span className="text-[7.5px] sm:text-[9px] text-[#5B6073] ml-1 tabular-nums">
+                              23:15
                             </span>
                           </div>
                         </div>
 
-                        {/* Typing */}
+                        {/* Typing on Step 0 (Tú escribiendo -> derecha) */}
                         {scene === 0 && (
-                          <div className="flex justify-start anim-bubble">
-                            <div className="bg-white border border-[#EAE8E3] rounded-xl sm:rounded-2xl rounded-tl-sm px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center gap-1">
-                              <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#4648E5] animate-bounce" />
+                          <div className="flex justify-end anim-bubble">
+                            <div className="bg-[#DCF8C6] rounded-xl sm:rounded-2xl rounded-tr-xs px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center gap-1 shadow-2xs">
+                              <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#075E54] animate-bounce" />
                               <span
-                                className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#4648E5] animate-bounce"
+                                className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#075E54] animate-bounce"
                                 style={{ animationDelay: '0.15s' }}
                               />
                               <span
-                                className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#4648E5] animate-bounce"
+                                className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-[#075E54] animate-bounce"
                                 style={{ animationDelay: '0.3s' }}
                               />
                             </div>
                           </div>
                         )}
 
-                        {/* Step 1+: Responde */}
+                        {/* Step 1+: Tú respondes (Verde a la derecha) */}
                         {scene >= 1 && (
-                          <div className="flex justify-start anim-bubble">
-                            <div className="max-w-[92%] sm:max-w-[88%] bg-white border border-[#EAE8E3] text-[#14172B] rounded-xl sm:rounded-2xl rounded-tl-sm px-2 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-[12.5px] leading-snug shadow-2xs">
-                              ¡Sí! Quedan <strong>2 cupos</strong> · <strong>S/ 300</strong> total.
-                              Yape sin recargo.
+                          <div className="flex justify-end anim-bubble">
+                            <div className="max-w-[92%] bg-[#DCF8C6] text-[#14172B] rounded-xl sm:rounded-2xl rounded-tr-xs px-2 py-1.5 sm:px-3 sm:py-2 text-[8.5px] sm:text-[10.5px] leading-snug shadow-2xs space-y-0.5 sm:space-y-1">
+                              <p className="font-bold">¡Sí! Hay cupos (1:30–6:30 p.m.)</p>
+                              <p>
+                                <strong className="text-[#065F46]">Incluye:</strong> Transporte,
+                                guía y Qorikancha, Sacsayhuamán, Qenqo, Puka Pukara y Tambomachay.
+                              </p>
+                              <p>
+                                <strong className="text-[#92400E]">No incluye:</strong> BTG ni
+                                ingreso a Qorikancha.
+                              </p>
+                              <p className="font-semibold">
+                                Costo: <strong>S/ 60 c/u</strong>. ¿Deseas reservar?
+                                <span className="text-[7.5px] sm:text-[9px] text-[#5B6073] ml-1 inline-flex items-center gap-0.5 tabular-nums">
+                                  23:15 <CheckCheck className="w-2.5 h-2.5 text-[#3B82F6]" />
+                                </span>
+                              </p>
                             </div>
                           </div>
                         )}
 
-                        {/* Step 2+: Reserva */}
+                        {/* Step 2+: Turista acepta (Blanco izq) + Tú envías cuentas (Verde der) */}
                         {scene >= 2 && (
                           <>
-                            <div className="flex justify-end anim-bubble">
-                              <div className="bg-[#DCF8C6] text-[#14172B] rounded-xl sm:rounded-2xl rounded-tr-sm px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[12px] font-medium shadow-2xs">
-                                Listo, yapeado 👍
+                            <div className="flex justify-start anim-bubble">
+                              <div className="bg-white text-[#14172B] rounded-xl sm:rounded-2xl rounded-tl-xs px-2 py-1 sm:px-3 sm:py-1.5 text-[9px] sm:text-[11px] font-medium shadow-2xs max-w-[85%]">
+                                Sí, quiero reservar para 2 personas.
                               </div>
                             </div>
 
-                            <div className="bg-[#12B981] text-white rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-3 sm:py-2.5 shadow-sm anim-bubble flex items-center justify-between gap-1">
-                              <span className="inline-flex items-center gap-1 sm:gap-1.5 font-bold text-[10px] sm:text-[12.5px] truncate">
-                                <Check className="w-3 h-3 sm:w-4 sm:h-4 stroke-[2.5] anim-check shrink-0" />
-                                #ATQ-409 · 2 cupos
-                              </span>
-                              <span className="text-[10px] sm:text-[12px] font-extrabold tabular-nums shrink-0">
-                                S/ 300
-                              </span>
+                            <div className="flex justify-end anim-bubble">
+                              <div className="max-w-[92%] bg-[#DCF8C6] text-[#14172B] rounded-xl sm:rounded-2xl rounded-tr-xs px-2 py-1.5 sm:px-3 sm:py-2 text-[8.5px] sm:text-[10.5px] leading-snug shadow-2xs space-y-0.5">
+                                <p className="font-bold text-[#065F46]">
+                                  Total: S/ 120 (2 pax). Reserva aquí:
+                                </p>
+                                <p className="tabular-nums">
+                                  <strong>Yape/Plin:</strong> 984 312 450
+                                </p>
+                                <p className="tabular-nums">
+                                  <strong>BCP:</strong> 285-91847210-0-14
+                                </p>
+                                <p className="text-[#4B5063]">
+                                  Envíanos tu captura para confirmar.
+                                  <span className="text-[7.5px] sm:text-[9px] text-[#5B6073] ml-1 inline-flex items-center gap-0.5 tabular-nums">
+                                    23:16 <CheckCheck className="w-2.5 h-2.5 text-[#3B82F6]" />
+                                  </span>
+                                </p>
+                              </div>
                             </div>
                           </>
                         )}
 
-                        {/* Step 3: Actualiza / sin sobreventa */}
+                        {/* Step 3: Pago recibido y reserva confirmada */}
                         {scene === 3 && (
-                          <div className="pt-1 border-t border-black/10 space-y-1 sm:space-y-1.5 anim-bubble">
-                            <div className="flex justify-end">
-                              <div className="bg-[#DCF8C6] text-[#14172B] rounded-xl sm:rounded-2xl rounded-tr-sm px-2 py-1 sm:px-2.5 text-[9.5px] sm:text-[11px] leading-tight shadow-2xs">
-                                Otro: ¿Hay para mañana?
-                              </div>
-                            </div>
-                            <div className="flex justify-start">
-                              <div className="bg-white border border-[#4648E5]/30 text-[#14172B] rounded-xl sm:rounded-2xl rounded-tl-sm px-2 py-1 sm:px-2.5 sm:py-1.5 text-[9.5px] sm:text-[11px] leading-tight shadow-2xs">
-                                Mañana lleno. Hay <strong>10 cupos el Sáb 19</strong>.
-                              </div>
-                            </div>
+                          <div className="bg-[#12B981] text-white rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 shadow-sm anim-bubble flex items-center justify-between gap-1">
+                            <span className="inline-flex items-center gap-1 font-bold text-[8.5px] sm:text-[10.5px] truncate">
+                              <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[3] anim-check shrink-0" />
+                              #ATQ-409 · 2 pax
+                            </span>
+                            <span className="text-[8.5px] sm:text-[10.5px] font-extrabold tabular-nums shrink-0">
+                              S/ 120 Pagado
+                            </span>
                           </div>
                         )}
                       </div>
-
-                      {/* Quick Link to Panel */}
-                      {sold && (
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('/portal')}
-                          className="w-full bg-[#14172B] hover:bg-[#23284A] text-white rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-1 text-[9.5px] sm:text-[11.5px] font-semibold cursor-pointer anim-bubble"
-                        >
-                          <span className="truncate">Panel: 2 → 0 · +S/ 300</span>
-                          <span className="text-[#A5B4FC] inline-flex items-center gap-0.5 shrink-0">
-                            Panel <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                          </span>
-                        </button>
-                      )}
                     </div>
                   </div>
                 </div>
+
+                {scene === 3 && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/portal')}
+                    className="w-full bg-[#14172B] hover:bg-[#23284A] text-white rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[10px] sm:text-[12px] font-semibold cursor-pointer anim-bubble shadow-sm"
+                  >
+                    <span className="truncate">Panel: 2 → 0 · +S/ 120</span>
+                    <span className="text-[#A5B4FC] inline-flex items-center gap-1 shrink-0">
+                      Ver <ArrowRight className="w-3 h-3" />
+                    </span>
+                  </button>
+                )}
               </div>
             ) : (
               /* Tu Panel View, compactly scaled for mobile */

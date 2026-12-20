@@ -10,10 +10,16 @@ import { TrustFaqSection } from './components/landing/TrustFaqFooter';
 import { LandingFooter } from './components/landing/LandingFooter';
 import { ScrollToTopButton } from './components/landing/ScrollToTopButton';
 import { PortalTab } from './types/altoque';
+import { VALIDATION_MODE, ValidationRole } from './components/validation/validationConfig';
 
 const OnboardingWizard = lazy(() =>
   import('./components/onboarding/OnboardingWizard').then((m) => ({
     default: m.OnboardingWizard,
+  })),
+);
+const ValidationSurvey = lazy(() =>
+  import('./components/validation/ValidationSurvey').then((m) => ({
+    default: m.ValidationSurvey,
   })),
 );
 const PortalShell = lazy(() =>
@@ -29,12 +35,28 @@ type AppRoute =
       portalTab: PortalTab;
     }
   | { view: 'registro'; portalTab: PortalTab }
+  | { view: 'validacion'; role: ValidationRole | 'resultados'; portalTab: PortalTab }
   | { view: 'app'; portalTab: PortalTab };
 
 function parseRoute(pathname: string): AppRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
 
+  if (clean === '/evaluar') {
+    return { view: 'validacion', role: 'agencia', portalTab: 'hoy' };
+  }
+
+  if (clean === '/turistas') {
+    return { view: 'validacion', role: 'turista', portalTab: 'hoy' };
+  }
+
+  if (clean === '/encuestas') {
+    return { view: 'validacion', role: 'resultados', portalTab: 'hoy' };
+  }
+
   if (clean === '/registro') {
+    if (VALIDATION_MODE) {
+      return { view: 'validacion', role: 'agencia', portalTab: 'hoy' };
+    }
     return { view: 'registro', portalTab: 'hoy' };
   }
 
@@ -89,12 +111,13 @@ function ViewFallback() {
   );
 }
 
-const TITLES: Record<TopSpaceId | 'registro' | 'app', string> = {
+const TITLES: Record<TopSpaceId | 'registro' | 'validacion' | 'app', string> = {
   inicio: 'altoque — Ventas al instante para agencias de turismo',
   demo: 'Simulador WhatsApp · altoque',
   portal: 'Demo · Portal de agencia · altoque',
   planes: 'Planes y respaldo · altoque',
   registro: 'Activar mi agencia · altoque',
+  validacion: 'Validación y lista piloto · altoque',
   app: 'Portal de agencia · altoque',
 };
 
@@ -147,6 +170,14 @@ function AppRouter() {
     const nextPath = tab === 'hoy' ? '/app' : `/app/${tab}`;
     navigate(nextPath);
   };
+
+  if (route.view === 'validacion') {
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <ValidationSurvey initialRole={route.role} onNavigate={navigate} />
+      </Suspense>
+    );
+  }
 
   if (route.view === 'registro') {
     return (

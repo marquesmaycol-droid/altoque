@@ -112,16 +112,6 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({ activeSpace, onNav
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => onNavigate('/demo')}
-            title="Probar bot en vivo"
-            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] text-[#008F63] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-            <span>Bot activo · 8s</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => onNavigate('/app')}
             className="text-[13px] sm:text-[13.5px] font-semibold text-[#4B5063] hover:text-[#14172B] transition-colors whitespace-nowrap cursor-pointer px-2.5 py-2 rounded-full touch-manipulation"
           >
