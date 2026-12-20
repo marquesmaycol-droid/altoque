@@ -162,47 +162,62 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
 
   const sold = scene >= 2;
 
+  const renderHeader = (variant: 'mobile' | 'desktop') => (
+    <div
+      className={
+        variant === 'mobile'
+          ? 'sm:hidden text-center space-y-2.5'
+          : 'hidden sm:block text-left space-y-3 pb-1.5'
+      }
+    >
+      <h1 className="font-display font-extrabold text-[21px] sm:text-[32px] leading-[1.1] tracking-[-0.025em] text-[#14172B]">
+        Así vende altoque en segundos
+      </h1>
+      {variant === 'desktop' && (
+        <p className="text-[14.5px] text-[#5B6073] leading-relaxed max-w-[440px]">
+          Mira cómo responde dudas, pasa tus cuentas de pago y cierra la reserva sin sobreventa.
+        </p>
+      )}
+
+      <div className="inline-grid grid-cols-2 p-1 rounded-full bg-[#ECEAE4] border border-[#E2DFD7]">
+        <button
+          type="button"
+          onClick={() => onNavigate('/demo')}
+          className={`inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12.5px] font-bold transition-all cursor-pointer touch-manipulation ${
+            activeTab === 'whatsapp'
+              ? 'bg-white text-[#008F63] shadow-xs'
+              : 'text-[#5B6073] hover:text-[#14172B]'
+          }`}
+        >
+          <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <span>Conversación</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('/portal')}
+          className={`inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12.5px] font-bold transition-all cursor-pointer touch-manipulation ${
+            activeTab === 'portal'
+              ? 'bg-white text-[#4648E5] shadow-xs'
+              : 'text-[#5B6073] hover:text-[#14172B]'
+          }`}
+        >
+          <LayoutDashboard className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+          <span>Tu Panel</span>
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <section ref={containerRef} className="py-4 sm:py-9 px-2.5 sm:px-6 lg:px-8">
-      <div className="max-w-[860px] mx-auto space-y-4 sm:space-y-7">
-        {/* Top Title + Minimal View Switch */}
-        <div className="text-center space-y-2.5 sm:space-y-3">
-          <h1 className="font-display font-extrabold text-[21px] sm:text-[32px] leading-[1.12] tracking-[-0.025em] text-[#14172B]">
-            Así vende altoque en segundos
-          </h1>
+    <section ref={containerRef} className="py-4 sm:py-10 px-2.5 sm:px-6 lg:px-8">
+      <div className="max-w-[1060px] mx-auto space-y-4 sm:space-y-0">
+        {renderHeader('mobile')}
 
-          <div className="inline-grid grid-cols-2 p-1 rounded-full bg-[#ECEAE4] border border-[#E2DFD7]">
-            <button
-              type="button"
-              onClick={() => onNavigate('/demo')}
-              className={`inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12.5px] font-bold transition-all cursor-pointer touch-manipulation ${
-                activeTab === 'whatsapp'
-                  ? 'bg-white text-[#008F63] shadow-xs'
-                  : 'text-[#5B6073] hover:text-[#14172B]'
-              }`}
-            >
-              <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span>Conversación</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/portal')}
-              className={`inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12.5px] font-bold transition-all cursor-pointer touch-manipulation ${
-                activeTab === 'portal'
-                  ? 'bg-white text-[#4648E5] shadow-xs'
-                  : 'text-[#5B6073] hover:text-[#14172B]'
-              }`}
-            >
-              <LayoutDashboard className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              <span>Tu Panel</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Always 2-Column Layout: Vertical Steps (Left) + 3D Android / Panel (Right) */}
-        <div className="grid grid-cols-12 gap-2.5 sm:gap-8 items-center">
-          {/* LEFT: Vertical Steps + Controls */}
-          <div className="col-span-5 flex flex-col gap-1.5 sm:gap-2.5 min-w-0">
+        {/* 2-Column Layout: Balanced 6/6 on Desktop, 5/7 on Mobile */}
+        <div className="grid grid-cols-12 gap-2.5 sm:gap-10 items-center">
+          {/* LEFT: Desktop Title/Switch + Vertical Steps + Controls */}
+          <div className="col-span-5 sm:col-span-6 flex flex-col gap-1.5 sm:gap-3 min-w-0">
+            {renderHeader('desktop')}
             {STEPS.map((step, idx) => {
               const active = scene === idx;
               const passed = idx < scene;
@@ -333,10 +348,11 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
             </button>
           </div>
 
-          {/* RIGHT: Tall 3D Android Smartphone (no notch) with City Tour Cusco Flow or Tu Panel */}
-          <div className="col-span-7 flex justify-center min-w-0">
+          {/* RIGHT: Tall 3D Android Smartphone (no notch) on Clean Showcase Stage or Tu Panel */}
+          <div className="col-span-7 sm:col-span-6 flex justify-center min-w-0">
             {activeTab === 'whatsapp' ? (
-              <div className="w-full max-w-[230px] sm:max-w-[290px] space-y-3" style={{ perspective: 1200 }}>
+              <div className="w-full sm:rounded-[32px] sm:bg-white/70 sm:border sm:border-[#EAE8E3] sm:py-6 sm:px-6 flex flex-col items-center">
+                <div className="w-full max-w-[230px] sm:max-w-[305px] space-y-3" style={{ perspective: 1200 }}>
                 <div className="relative rounded-[26px] sm:rounded-[34px] bg-gradient-to-b from-[#23273D] via-[#14172B] to-[#0D1021] p-[5px] sm:p-[8px] ring-1 ring-white/15 transition-transform duration-500 ease-out [transform:rotateY(-8deg)_rotateX(3deg)_rotateZ(-0.75deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)_rotateZ(0deg)] shadow-[5px_8px_0_#0A0D1B,0_22px_44px_-10px_rgba(11,5,22,0.34)] sm:shadow-[8px_12px_0_#0A0D1B,0_30px_60px_-12px_rgba(11,5,22,0.36)]">
                   {/* Android Side Hardware Buttons */}
                   <span
@@ -499,10 +515,11 @@ export const LiveExperienceSpace: React.FC<LiveExperienceSpaceProps> = ({
                     </span>
                   </button>
                 )}
+                </div>
               </div>
             ) : (
-              /* Tu Panel View, compactly scaled for mobile */
-              <div className="w-full max-w-[400px] bg-white border border-[#EAE8E3] rounded-[20px] sm:rounded-[26px] shadow-[0_16px_40px_rgba(20,23,43,0.10)] p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 min-h-[305px] sm:min-h-[410px] flex flex-col justify-between">
+              /* Tu Panel View, expanded for desktop balance */
+              <div className="w-full max-w-[460px] bg-white border border-[#EAE8E3] rounded-[20px] sm:rounded-[26px] shadow-[0_16px_40px_rgba(20,23,43,0.10)] p-3 sm:p-6 space-y-2.5 sm:space-y-4 min-h-[305px] sm:min-h-[460px] flex flex-col justify-between">
                 <div className="space-y-2 sm:space-y-3">
                   <div className="flex items-center justify-between gap-1">
                     <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] font-bold text-[#4648E5]">
